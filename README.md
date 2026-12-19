@@ -1,5 +1,7 @@
 # Cloudasta Verify
 
+[Open Cloudasta Verify]()
+
 ## What does it do?
 
 Cloudasta Verify helps you double-check client commitments, project details and company policies without having to search through multiple documents, emails and meeting notes yourself. It shows you what's confirmed, what isn't and who can help clarify it.
@@ -10,7 +12,7 @@ Cloudasta Verify helps you double-check client commitments, project details and 
 2. **Choose your client** and enter any additional details requested.
 3. **Click Verify** to see your results.
 
-**Try it yourself!** Select the discount question, choose **Larkfield Logistics**, enter **20%** and click **Verify**.
+**Try it yourself!** Select the discount question, choose **Larkfield Logistics**, enter **20%** and click **Verify**. You should see **Approval pending**.
 
 ## Understanding your results
 
@@ -26,7 +28,7 @@ Cloudasta Verify helps you double-check client commitments, project details and 
 
 - **Supporting records:** View original excerpts, document owners, relevant dates and why each record matters.
 - **Edit details:** Change your inputs without starting over.
-- **Draft clarification email:** Find the right person to contact and prepare an editable email with the relevant information already included. Nothing is sent automatically.
+- **Draft clarification email:** Prepare an editable message for the person responsible, with the relevant information already included. Select **Copy email** or **Open in email app**. Nothing is sent automatically.
 - **Verify another question:** Start a new check. Your client stays selected until you change it.
 
 ## What if something goes wrong?
