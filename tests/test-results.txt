@@ -1,0 +1,105 @@
+
+1. All five questions x all three clients
+  PASS  timeline / larkfield -> Verified
+  PASS  timeline / harbor -> Verified
+  PASS  timeline / brightwater -> Missing migration type
+  PASS  discount / larkfield -> Approval pending
+  PASS  discount / harbor -> Verified
+  PASS  discount / brightwater -> Approval needed
+  PASS  scope / larkfield -> Conflicting records
+  PASS  scope / harbor -> Verified
+  PASS  scope / brightwater -> Verified
+  PASS  date / larkfield -> Readiness pending
+  PASS  date / harbor -> Verified
+  PASS  date / brightwater -> No approved date
+  PASS  support / larkfield -> Not stated in agreement
+  PASS  support / harbor -> Verified
+  PASS  support / brightwater -> No current agreement
+
+2. Discount: 15% versus 15.01%
+  PASS  Exactly 15% is within policy (policy says "up to and including")
+  PASS  15.01% needs written approval
+  PASS  The percentage genuinely changes the answer for the same client (Larkfield 10% vs 20%)
+
+3. Approval is tied to the exact client and percentage
+  PASS  Harbor: approved 20% changed to 30% does NOT transfer approval
+  PASS  Harbor: 18% is not covered by the 20% approval either (no hidden ranges)
+  PASS  Larkfield: the pending 20% request does not make 25% pending; 25% has no request
+  PASS  An approval row for another client is never accepted, even if injected
+
+4. Missing versus declined approvals
+  PASS  Missing approval -> "Approval needed" (not a refusal)
+  PASS  Declined approval -> a clear "No", with what is still possible
+  PASS  A declined 20% does not decide a 25% request
+
+5. Expired and future-dated documents
+  PASS  Expired 2023 guide is replaced by the SOP: history only
+  PASS  Brightwater support: expired agreement + signed future renewal -> no current agreement, both explained
+  PASS  An expired record is never used as the answer (Larkfield 2024–25 said yes to weekends)
+  PASS  If Harbor’s agreement were future-dated, it would not count today
+  PASS  A verified answer flags a signed record that will change it later
+  PASS  The check date itself is still in effect (until = 2026-12-18)
+
+6. Conflicting approved documents
+  PASS  Larkfield scope: signed SOW vs signed Order Form -> conflict, both named, newer does not win
+  PASS  If the Order Form explicitly replaced the SOW, the answer resolves to "No"
+  PASS  Two records that each claim to replace the other: neither replacement counts
+  PASS  Signed agreement governs over an approved internal plan (Brightwater: plan says included, SOW says no)
+  PASS  A newer client email never overrides the signed agreement
+
+7. Missing agreement details
+  PASS  Brightwater timeline: SOW has no migration type -> named gap, account owner contacted
+  PASS  Larkfield support: current agreement is silent -> not read as yes or no
+  PASS  Two signed records disagreeing on the migration type -> not answered
+  PASS  An unsigned draft stating the migration type is not relied on
+
+8. Proposed migration dates
+  PASS  Larkfield, proposed = approved date (Jan 15) -> readiness still pending
+  PASS  Larkfield, proposed Jan 22 -> "No", the approved date is Jan 15
+  PASS  Harbor, proposed Jan 25 (the replaced date) -> "No", and says it was replaced
+  PASS  Harbor, proposed Feb 1 -> verified with engineering sign-off
+  PASS  Brightwater, proposed Mar 5 (only the client asked for it) -> no approved date
+
+9. Client isolation and switching clients
+  PASS  Each client sees only company-wide records and its own records
+  PASS  No result mentions another client by name
+  PASS  Switching client with the same inputs changes the evidence and the answer
+
+10. Editing details after verification
+  PASS  Re-running with edited inputs recalculates from the records (Harbor 20% -> 30% -> 10%)
+
+11. Supporting record accuracy
+  PASS  Every record has title, source, owner, date, summary and original evidence
+  PASS  Structured fields match the evidence text (amounts, thresholds, dates, types)
+  PASS  Every source in every result says why it matters
+  PASS  Document format never decides authority (PDF vs Docs gives the same answer)
+  PASS  Meeting transcripts and emails never set the answer (Larkfield timeline ignores the 3-day discussion)
+
+12. Contact person and email content
+  PASS  Larkfield 20%: Dana Okafor, specific subject, evidence and question
+  PASS  Readiness question goes to engineering, not delivery
+  PASS  Conflict email goes to both document owners
+  PASS  No two situations get the same email
+  PASS  Verified answers without open issues show no contact and no email
+  PASS  Every contact email is a fictional example.com address
+
+13. Invalid and empty inputs
+  PASS  Rejects no client
+  PASS  Rejects empty discount
+  PASS  Rejects spaces only
+  PASS  Rejects letters
+  PASS  Rejects negative
+  PASS  Rejects over 100
+  PASS  Rejects three decimals
+  PASS  Rejects exponent
+  PASS  Rejects with % sign
+  PASS  Rejects impossible date
+  PASS  Rejects past date
+  PASS  Rejects the check date itself
+  PASS  Accepts 0%, 100%, 12.5% and a blank optional date
+
+14. Determinism and data safety
+  PASS  Same inputs give identical results
+  PASS  Running every case never changes the records
+
+75 passed, 0 failed

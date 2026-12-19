@@ -1,0 +1,1248 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cloudasta Verify</title>
+<meta name="description" content="Prototype: verify client commitments, project details and company policies against internal records. Fictional data.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Questrial&family=Urbanist:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --blue: #00AEEF;        /* Cloudasta primary: accents, logo, primary buttons (navy text) */
+    --blue-ink: #00709F;    /* darker blue for text and links: 5.5:1 on white */
+    --navy: #172A4C;
+    --muted: #4B5A75;
+    --line: #DCE6EF;
+    --field: #A9BBCD;
+    --page: #F4FAFD;
+    --tint: #E4F6FD;
+    --ok-bg: #E4F4E9;   --ok: #17602F;
+    --warn-bg: #FDF0D3; --warn: #6E4300;
+    --info-bg: #E7EFFA; --info: #1D4A85;
+    --bad-bg: #FCE8E6;  --bad: #9B2318;
+    --mute-bg: #EEF1F5; --mute: #4B5A75;
+    --head: "Urbanist", "Avenir Next", "Segoe UI", system-ui, -apple-system, sans-serif;
+    --body: "Questrial", "Helvetica Neue", Arial, system-ui, -apple-system, sans-serif;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); color: var(--navy); font: 16px/1.55 var(--body); }
+  [hidden] { display: none !important; }
+  .wrap { max-width: 880px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  :focus-visible { outline: 3px solid #0B84B8; outline-offset: 2px; }
+  h1, h2, h3 { font-family: var(--head); color: var(--navy); line-height: 1.15; margin: 0; }
+  button, input, textarea { font: inherit; color: inherit; }
+
+  /* Header */
+  .top { background: #fff; border-bottom: 1px solid var(--line); }
+  .top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 8px 16px; flex-wrap: wrap; padding-block: 14px; }
+  .brand { display: inline-flex; align-items: center; gap: 10px; font: 800 1.5rem/1 var(--head); color: var(--navy); text-decoration: none; background: none; border: 0; padding: 0; cursor: pointer; }
+  .brand span span { color: var(--blue); }
+  .top-meta { display: flex; align-items: center; gap: 8px 14px; flex-wrap: wrap; font-size: .9rem; color: var(--muted); }
+  .client-tag { background: var(--tint); color: var(--navy); border-radius: 999px; padding: 4px 12px; }
+
+  main { padding-block: 32px 40px; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 36px 40px; }
+  .eyebrow { font: 800 .85rem/1.2 var(--head); letter-spacing: .08em; text-transform: uppercase; color: var(--blue-ink); margin: 0; }
+  .hint { color: var(--muted); font-size: .92rem; margin: 6px 0 0; }
+
+  /* Buttons */
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: 8px; padding: 12px 20px; font: 700 1rem/1.2 var(--head); cursor: pointer; text-decoration: none; }
+  .btn-primary { background: var(--blue); color: var(--navy); }
+  .btn-primary:hover { background: #3DC2F3; }
+  .btn-secondary { background: #fff; color: var(--navy); border: 1.5px solid var(--field); }
+  .btn-secondary:hover { border-color: var(--blue-ink); }
+  .link { display: inline-flex; align-items: center; gap: 6px; background: none; border: 0; padding: 4px 2px; color: var(--blue-ink); font: 700 1rem/1.2 var(--head); cursor: pointer; }
+  .link:hover { text-decoration: underline; }
+
+  /* Home */
+  .home-head { text-align: center; max-width: 620px; margin: 0 auto 26px; }
+  .home-head h1 { font-size: clamp(2rem, 6vw, 2.75rem); font-weight: 800; }
+  .home-head p { font-size: 1.1rem; color: var(--muted); margin: 10px 0 0; }
+  .picker, #details { max-width: 640px; margin: 0 auto; }
+  .search { position: relative; }
+  .search svg { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); pointer-events: none; }
+  .search input { width: 100%; padding: 14px 16px 14px 48px; font-size: 1.05rem; border: 1.5px solid var(--field); border-radius: 8px; background: #fff; }
+  .search input:focus { border-color: var(--blue-ink); outline: 3px solid rgba(0, 174, 239, .3); outline-offset: 0; }
+  .qlist { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 8px; }
+  .qbtn { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 16px; text-align: left; padding: 14px 16px; background: #fff; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; }
+  .qbtn:hover { border-color: var(--blue); background: var(--page); }
+  .qneeds { font-size: .82rem; color: var(--muted); white-space: nowrap; }
+  .empty { margin: 14px 0 0; padding: 14px 16px; background: var(--page); border-radius: 8px; }
+
+  /* Details step */
+  .chosen { padding: 14px 16px; background: var(--page); border: 1px solid var(--line); border-radius: 8px; }
+  .chosen p { margin: 4px 0 6px; font: 700 1.15rem/1.3 var(--head); }
+  .field { margin-top: 22px; border: 0; padding: 0; min-width: 0; }
+  .field > label, .field legend { display: block; font: 700 1rem/1.3 var(--head); margin-bottom: 8px; padding: 0; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { position: relative; }
+  .chip input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .chip span { display: inline-block; padding: 10px 16px; border: 1.5px solid var(--field); border-radius: 8px; cursor: pointer; background: #fff; }
+  .chip input:checked + span { border-color: var(--blue-ink); background: var(--tint); font-weight: 700; box-shadow: inset 0 0 0 1px var(--blue-ink); }
+  .chip input:focus-visible + span { outline: 3px solid #0B84B8; outline-offset: 2px; }
+  .suffix { display: inline-flex; align-items: center; border: 1.5px solid var(--field); border-radius: 8px; background: #fff; }
+  .suffix input { width: 7.5em; border: 0; padding: 12px 6px 12px 14px; background: transparent; border-radius: 8px; }
+  .suffix span { padding-right: 14px; color: var(--muted); }
+  .suffix:focus-within, .date-input:focus { border-color: var(--blue-ink); outline: 3px solid rgba(0, 174, 239, .3); }
+  .suffix input:focus { outline: none; }
+  .date-input { padding: 11px 14px; border: 1.5px solid var(--field); border-radius: 8px; background: #fff; }
+  [aria-invalid="true"], .suffix:has([aria-invalid="true"]) { border-color: var(--bad) !important; }
+  .auto { display: flex; gap: 10px; align-items: flex-start; margin: 22px 0 0; padding: 12px 14px; background: var(--tint); border-radius: 8px; font-size: .95rem; }
+  .error { color: var(--bad); font-weight: 700; margin: 16px 0 0; }
+  .error:empty { display: none; }
+  .actions { margin-top: 24px; display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+
+  /* Result */
+  .r-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .r-q { font-size: clamp(1.6rem, 5vw, 2.4rem); font-weight: 800; margin: 10px 0 16px; }
+  .r-q:focus { outline: none; }
+  .pill { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 8px; font: 700 1.05rem/1.2 var(--head); margin: 0; }
+  .t-verified { background: var(--ok-bg); color: var(--ok); }
+  .t-conditional { background: var(--warn-bg); color: var(--warn); }
+  .t-unclear { background: var(--info-bg); color: var(--info); }
+  .t-conflict, .t-stop { background: var(--bad-bg); color: var(--bad); }
+  .answer { font-size: 1.15rem; margin: 16px 0 0; max-width: 46em; }
+  .block { margin-top: 30px; }
+  .block > h3 { font-size: 1.2rem; font-weight: 800; margin-bottom: 10px; }
+  .items { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .items li { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 10px; align-items: start; }
+  .items svg { margin-top: 3px; }
+  .items strong { font-family: var(--head); }
+  .conflicts { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+  .conflict { border: 1.5px solid #F0C3BE; border-radius: 8px; padding: 12px 14px; min-width: 0; }
+  .conflict h4 { margin: 0; font: 700 1rem/1.3 var(--head); }
+  .conflict .says { margin: 6px 0 4px; font: 800 1.1rem/1.3 var(--head); color: var(--bad); }
+  .conflict p { margin: 0; font-size: .92rem; color: var(--muted); }
+  .note { margin: 10px 0 0; }
+
+  .rec-toggle { display: flex; width: 100%; justify-content: space-between; align-items: center; gap: 12px; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; font: 800 1.2rem/1.2 var(--head); color: var(--navy); }
+  .chev { transition: none; flex: none; }
+  [aria-expanded="true"] .chev { transform: rotate(180deg); }
+  .recs { list-style: none; margin: 12px 0 0; padding: 0; border-top: 1px solid var(--line); }
+  .rec { border-bottom: 1px solid var(--line); }
+  .rec-row { display: grid; grid-template-columns: 28px minmax(0, 1.1fr) minmax(0, 1.5fr) auto 20px; gap: 14px; align-items: center; width: 100%; padding: 14px 4px; background: none; border: 0; text-align: left; cursor: pointer; }
+  .rec-row:hover { background: var(--page); }
+  .rec-title { font: 700 1.02rem/1.3 var(--head); min-width: 0; }
+  .rec-src { display: block; font: .8rem/1.3 var(--body); color: var(--muted); margin-top: 2px; }
+  .rec-sum { min-width: 0; }
+  .tag { display: inline-block; padding: 3px 9px; border-radius: 6px; font: 700 .8rem/1.3 var(--head); white-space: nowrap; }
+  .tone-ok { background: var(--ok-bg); color: var(--ok); }
+  .tone-warn { background: var(--warn-bg); color: var(--warn); }
+  .tone-info { background: var(--info-bg); color: var(--info); }
+  .tone-bad { background: var(--bad-bg); color: var(--bad); }
+  .tone-muted { background: var(--mute-bg); color: var(--mute); }
+  .rec-body { padding: 4px 4px 18px 46px; }
+  .meta { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 16px; margin: 0 0 12px; font-size: .92rem; }
+  .meta dt { color: var(--muted); }
+  .meta dd { margin: 0; }
+  .excerpt { margin: 0; padding: 12px 16px; background: var(--page); border-left: 4px solid var(--blue); border-radius: 0 8px 8px 0; white-space: pre-line; font-size: .95rem; }
+  .sheet-wrap { overflow-x: auto; }
+  .sheet { border-collapse: collapse; font-size: .9rem; min-width: 100%; background: #fff; }
+  .sheet th, .sheet td { border: 1px solid #C9D6E2; padding: 6px 10px; text-align: left; white-space: nowrap; }
+  .sheet th { background: #EAF3EC; font-family: var(--head); }
+  .why { margin: 12px 0 0; }
+
+  .contact { margin-top: 30px; background: var(--tint); border-radius: 10px; padding: 18px 22px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .contact h3 { font-size: 1rem; font-weight: 700; color: var(--muted); margin-bottom: 6px; }
+  .people { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; min-width: 0; }
+  .people strong { font: 800 1.15rem/1.3 var(--head); }
+  .people .email { display: block; user-select: all; overflow-wrap: anywhere; }
+  .after { margin-top: 18px; }
+
+  .disclosure { text-align: center; color: var(--muted); font-size: .875rem; margin: 22px 0 0; }
+
+  /* Email draft dialog */
+  dialog { border: 0; border-radius: 12px; padding: 0; width: min(640px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); color: var(--navy); }
+  dialog::backdrop { background: rgba(23, 42, 76, .5); }
+  .mail { padding: 24px; display: grid; gap: 14px; }
+  .mail h2 { font-size: 1.4rem; font-weight: 800; }
+  .mail label { display: grid; gap: 6px; font: 700 .95rem/1.3 var(--head); }
+  .mail input, .mail textarea { width: 100%; padding: 10px 12px; border: 1.5px solid var(--field); border-radius: 8px; font: 1rem/1.5 var(--body); background: #fff; }
+  .mail input[readonly] { background: var(--page); }
+  .mail textarea { min-height: 17em; resize: vertical; }
+  .mail .actions { margin-top: 4px; }
+  .status { margin: 0; min-height: 1.5em; color: var(--ok); font-weight: 700; }
+
+  @media (max-width: 640px) {
+    main { padding-block: 18px 28px; }
+    .card { padding: 24px 18px; }
+    .brand { font-size: 1.25rem; }
+    .qbtn { flex-direction: column; align-items: flex-start; gap: 4px; }
+    .rec-row { grid-template-columns: 28px minmax(0, 1fr) 20px; gap: 6px 12px; align-items: start; }
+    .rec-row .rec-sum { grid-column: 2; grid-row: 2; }
+    .rec-row .tag { grid-column: 2; grid-row: 3; justify-self: start; }
+    .rec-row .chev { grid-column: 3; grid-row: 1; }
+    .rec-body { padding-left: 4px; }
+    .meta { grid-template-columns: minmax(0, 1fr); }
+    .meta dd { margin-bottom: 6px; }
+    .contact .btn { width: 100%; }
+    .search input { font-size: .95rem; padding-left: 42px; padding-right: 10px; }
+    .search svg { left: 13px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <button class="brand" id="home-link" type="button" aria-label="Cloudasta Verify, go to start">
+      <svg width="40" height="28" viewBox="0 0 40 28" aria-hidden="true"><path d="M11 26h19a8 8 0 0 0 1.4-15.9A11 11 0 0 0 10.4 8.6 9 9 0 0 0 11 26z" fill="none" stroke="#00AEEF" stroke-width="3"/><path d="M15 16.5l4 4 7-8" fill="none" stroke="#172A4C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>Cloudasta <span>Verify</span></span>
+    </button>
+    <div class="top-meta">
+      <span class="client-tag" id="client-tag" hidden></span>
+      <span>Prototype · Fictional records</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- Screens 1 and 2: choose a question, then give only the details that change the answer -->
+  <section class="card" id="v-home" aria-labelledby="home-title">
+    <div class="home-head">
+      <h1 id="home-title">Cloudasta Verify</h1>
+      <p>Verify client commitments, project details and company policies against current internal records.</p>
+    </div>
+
+    <div class="picker" id="picker">
+      <div class="search">
+        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="#4B5A75" stroke-width="2.2"/><path d="M15.5 15.5L21 21" stroke="#4B5A75" stroke-width="2.2" stroke-linecap="round"/></svg>
+        <label for="q-search" class="sr-only">Search questions</label>
+        <input id="q-search" type="search" placeholder="Search or select a question below" autocomplete="off" aria-describedby="q-count" aria-controls="q-list">
+      </div>
+      <p class="hint" id="q-count" aria-live="polite"></p>
+      <ul class="qlist" id="q-list"></ul>
+      <div class="empty" id="q-empty" hidden>
+        <p style="margin:0">No matching question. This prototype can only verify the five questions it supports.</p>
+        <button type="button" class="link" id="q-showall">Show all five questions</button>
+      </div>
+    </div>
+
+    <form id="details" novalidate hidden>
+      <div class="chosen">
+        <p class="eyebrow">Question</p>
+        <p id="d-question"></p>
+        <button type="button" class="link" id="d-change">Change question</button>
+      </div>
+      <fieldset class="field">
+        <legend>Client</legend>
+        <div class="chips" id="d-clients"></div>
+      </fieldset>
+      <div id="d-inputs"></div>
+      <p class="auto" id="d-auto"></p>
+      <p class="error" id="d-error" role="alert"></p>
+      <div class="actions"><button type="submit" class="btn btn-primary">Verify</button></div>
+    </form>
+  </section>
+
+  <!-- Screen 3: the result -->
+  <section id="v-result" hidden>
+    <article class="card" id="result" aria-live="off"></article>
+    <div class="after"><button type="button" class="link" id="r-another">
+      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5m6-6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Verify another question</button></div>
+  </section>
+
+  <p class="disclosure">Prototype using fictional records to simulate connected Google Workspace data.</p>
+</main>
+
+<dialog id="mail" aria-labelledby="mail-title">
+  <form method="dialog" class="mail">
+    <h2 id="mail-title">Clarification email</h2>
+    <p class="hint" style="margin:0">Edit anything you like. Nothing is sent from Cloudasta Verify.</p>
+    <label>To <input id="m-to" readonly></label>
+    <label>Subject <input id="m-subject"></label>
+    <label>Message <textarea id="m-body"></textarea></label>
+    <p class="status" id="m-status" role="status"></p>
+    <div class="actions">
+      <button type="button" class="btn btn-primary" id="m-copy">Copy email</button>
+      <a class="btn btn-secondary" id="m-open" href="mailto:">Open in email app</a>
+      <button type="submit" class="btn btn-secondary" value="close">Close</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- ============================================================
+     1) DATA: fictional records. Each record says what the document
+     says, never what the answer is. Kept separate from the logic.
+     ============================================================ -->
+<script id="data">
+globalThis.VERIFY_DATA = {
+  asOf: '2026-12-18', // fixed demonstration date so results are reproducible
+
+  people: {
+    dana:   { name: 'Dana Okafor',   title: 'Pricing Director',  email: 'dana.okafor@example.com' },
+    priya:  { name: 'Priya Nair',    title: 'Delivery Lead',     email: 'priya.nair@example.com' },
+    sam:    { name: 'Sam Ruiz',      title: 'Engineering Lead',  email: 'sam.ruiz@example.com' },
+    lena:   { name: 'Lena Fischer',  title: 'Support Manager',   email: 'lena.fischer@example.com' },
+    nadia:  { name: 'Nadia Haddad',  title: 'Contracts Manager', email: 'nadia.haddad@example.com' },
+    marcus: { name: 'Marcus Lee',    title: 'Account Director',  email: 'marcus.lee@example.com' },
+    aisha:  { name: 'Aisha Rahman',  title: 'Account Director',  email: 'aisha.rahman@example.com' },
+    tom:    { name: 'Tom Becker',    title: 'Account Manager',   email: 'tom.becker@example.com' }
+  },
+
+  clients: [
+    { id: 'larkfield',   name: 'Larkfield Logistics', short: 'Larkfield',     accountOwner: 'marcus' },
+    { id: 'harbor',      name: 'Harbor & Pine Legal', short: 'Harbor & Pine', accountOwner: 'aisha' },
+    { id: 'brightwater', name: 'Brightwater Clinics', short: 'Brightwater',   accountOwner: 'tom' }
+  ],
+
+  questions: [
+    {
+      id: 'timeline',
+      prompt: 'How long will this client’s Google Workspace migration take?',
+      heading: 'How long will the migration take?',
+      keywords: 'timeline duration days long take time quote weeks',
+      inputs: [],
+      auto: 'The migration type is retrieved automatically from the client’s signed statement of work.',
+      subject: 'the migration timeline',
+      contact: 'priya',
+      facts: {
+        migrationType: {
+          label: 'migration type', values: { standard: 'Standard', enterprise: 'Enterprise' }, contact: 'account',
+          sentence: '{short}’s signed statement of work lists the migration type as {fact}.',
+          gapAnswer: 'The migration SOP sets the timeline by migration type, but {short}’s signed statement of work doesn’t state one.',
+          missing: 'The migration type for {client}. The signed statement of work doesn’t state it.',
+          conflicting: 'The migration type for {client}. Signed records disagree about it.',
+          ask: 'Could you confirm the migration type for {client} and add it to the signed statement of work?'
+        }
+      },
+      options: {
+        '3d':  { label: '3 business days',  phrase: '3 business days',  answer: 'Quote 3 business days.' },
+        '5d':  { label: '5 business days',  phrase: '5 business days',  answer: 'Quote 5 business days.' },
+        '7d':  { label: '7 business days',  phrase: '7 business days',  answer: 'Quote 7 business days.' },
+        '15d': { label: '15 business days', phrase: '15 business days', answer: 'Quote 15 business days.' }
+      },
+      none: { status: 'No approved timeline', answer: 'No approved timeline applies to {client}.',
+              missing: 'An approved migration timeline for {client}.', ask: 'Could you confirm the migration timeline we should quote for {client}?' },
+      email: { subject: 'Migration timeline — {client}', intro: 'I’m preparing the migration timeline for {client} and want to make sure I quote the right number.' }
+    },
+    {
+      id: 'discount',
+      prompt: 'Does this client’s proposed discount require approval?',
+      heading: 'Can we offer a {discount}% discount?',
+      keywords: 'discount approval approve price pricing percent offer deal',
+      inputs: [{ key: 'discount', type: 'percent', label: 'Proposed discount', required: true, empty: 'Enter the proposed discount.' }],
+      auto: 'The pricing policy and any approvals on file for this client are retrieved automatically.',
+      subject: 'the discount',
+      contact: 'dana',
+      options: {
+        yes: { label: 'Within policy', phrase: 'the discount is within policy',
+               answer: 'Yes. {discount}% is within the {max}% you can offer without additional approval.' },
+        approval: { label: 'Needs written approval', phrase: 'the discount needs written approval',
+               met: 'Yes. Written approval for {discount}% is on file for {client}.',
+               pending: 'You can offer up to {max}% without additional approval. The {discount}% request is still awaiting written approval.',
+               missing: 'You can offer up to {max}% without additional approval. {discount}% needs written approval from the Pricing Director, and no approval request is on file.',
+               mismatch: 'You can offer up to {max}% without additional approval, or the {approved}% already approved. {discount}% needs its own written approval.',
+               declined: 'No, not at {discount}%. The Pricing Director declined it. You can still offer up to {max}% without additional approval.' }
+      },
+      conditions: {
+        approval: {
+          contact: 'dana',
+          status: { pending: 'Approval pending', missing: 'Approval needed', mismatch: 'New approval needed', declined: 'Approval declined' },
+          unverified: { pending: 'Written Pricing Director approval for the requested {discount}%.',
+                        missing: 'Written Pricing Director approval for {discount}%. No approval request is on file.',
+                        mismatch: 'Written approval for {discount}%. The approval on file covers {approved}% only.' },
+          ask: { pending: 'Could you confirm whether the {discount}% discount has been approved?',
+                 missing: 'Could you review a {discount}% discount for {client}? I couldn’t find an approval request on file.',
+                 mismatch: '{approved}% is approved for {client}, but we’re now looking at {discount}%. Could you confirm whether {discount}% can be approved?' }
+        }
+      },
+      none: { status: 'No approved policy', answer: 'No current pricing policy applies.', missing: 'A current pricing policy.', ask: 'Could you confirm which pricing policy applies to {client}?' },
+      email: { subject: 'Discount approval — {client}', intro: 'I’m following up on a {discount}% discount for {client}.' }
+    },
+    {
+      id: 'scope',
+      prompt: 'Does the signed agreement include shared drive migration?',
+      heading: 'Does the signed agreement include shared drive migration?',
+      keywords: 'shared drives drive scope included include agreement sow contract',
+      inputs: [],
+      auto: 'The client’s signed agreements are retrieved automatically.',
+      governedBy: 'agreement',
+      subject: 'shared drive migration',
+      contact: 'account',
+      options: {
+        incl: { label: 'Included', phrase: 'shared drive migration is included', answer: 'Yes. The signed agreement includes shared drive migration.' },
+        excl: { label: 'Not included', phrase: 'shared drive migration is not included', answer: 'No. The signed agreement does not include shared drive migration.' }
+      },
+      none: { status: 'No signed agreement', answer: 'No signed agreement covers shared drives for {client}.',
+              missing: 'A signed agreement that covers shared drives for {client}.', ask: 'Could you confirm whether shared drive migration is included for {client}?' },
+      email: { subject: 'Shared drive scope — {client}', intro: 'I’m confirming whether shared drive migration is included for {client}.' }
+    },
+    {
+      id: 'date',
+      prompt: 'Has engineering confirmed the proposed migration date?',
+      heading: { with: 'Has engineering confirmed {date} as the migration date?', without: 'Has engineering confirmed the scheduled migration date?' },
+      keywords: 'date cutover confirm confirmed engineering schedule scheduled go-live when readiness ready',
+      inputs: [{ key: 'date', type: 'date', label: 'Proposed date (optional)', required: false, hint: 'Leave blank to check the date already scheduled.' }],
+      auto: 'The approved schedule and engineering readiness records are retrieved automatically.',
+      valueType: 'date', compareParam: 'date', prerequisites: ['readiness'],
+      subject: 'the migration date',
+      contact: 'priya',
+      template: {
+        label: '{value}', phrase: 'the cutover is {value}',
+        met: 'Yes. {value} is the approved cutover date, and engineering has signed off readiness.',
+        pending: 'Not yet. {value} is the approved cutover date, but engineering hasn’t signed off readiness.',
+        missing: 'Not yet. {value} is the approved cutover date, but there’s no engineering readiness record yet.',
+        declined: 'No. Engineering hasn’t cleared readiness for {value}.',
+        mismatch: 'No. The approved cutover date is {value}, not {asked}.'
+      },
+      conditions: {
+        readiness: {
+          contact: 'sam',
+          status: { pending: 'Readiness pending', missing: 'Readiness not started', declined: 'Engineering not ready' },
+          unverified: { pending: 'Engineering readiness sign-off for the {value} cutover.',
+                        missing: 'Engineering readiness sign-off for the {value} cutover. No readiness record is on file.' },
+          ask: { pending: 'Could you let me know when engineering expects to sign off readiness for the {value} cutover?',
+                 missing: 'Could you confirm whether readiness checks have started for the {value} cutover?' }
+        }
+      },
+      mismatch: { status: 'Different date approved', ask: 'Could you confirm whether the {client} cutover could move from {value} to {asked}?' },
+      none: { status: 'No approved date', answer: 'No cutover date has been approved for {client}.',
+              missing: 'An approved cutover date for {client}.', ask: 'Could you confirm whether a cutover date has been approved for {client}?' },
+      email: { subject: 'Migration date — {client}',
+               intro: { with: 'I’m checking whether we can confirm {date} as the migration date for {client}.',
+                        without: 'I’m checking whether we can confirm the scheduled migration date for {client}.' } }
+    },
+    {
+      id: 'support',
+      prompt: 'Does this client’s agreement include weekend support?',
+      heading: 'Does the agreement include weekend support?',
+      keywords: 'weekend weekends support saturday sunday coverage hours sla agreement',
+      inputs: [],
+      auto: 'The client’s support agreements are retrieved automatically.',
+      governedBy: 'agreement',
+      subject: 'weekend support',
+      contact: 'lena',
+      options: {
+        yes: { label: 'Weekends included', phrase: 'weekend support is included', answer: 'Yes. The current support agreement includes weekend support.' },
+        no:  { label: 'Weekdays only', phrase: 'support covers weekdays only', answer: 'No. The current support agreement covers weekdays only.' }
+      },
+      none: { status: 'No current agreement', answer: 'No support agreement is in effect for {client} today.',
+              missing: 'A support agreement in effect today for {client}.', ask: 'Could you confirm what support {client} is covered for today, including weekends?' },
+      email: { subject: 'Weekend support — {client}', intro: 'I’m confirming whether the support agreement for {client} includes weekend support.' }
+    }
+  ],
+
+  // client: null = company-wide. status: signed | approved | request | discussion | draft | withdrawn (conditions: pending | confirmed | declined)
+  // role: claim (states an answer), fact (states a client detail), condition (an approval or sign-off), context (shows a request was made)
+  records: [
+    // ---- Migration timeline ----
+    { id: 't-guide', question: 'timeline', client: null, source: 'pdf', title: 'Migration Timelines Guide 2023.pdf',
+      owner: 'Delivery Operations', contact: 'priya', date: '2023-01-10', dateLabel: 'Published',
+      role: 'claim', status: 'approved', authority: 'policy', from: '2023-01-10', until: '2025-06-30', says: '5d',
+      summary: 'Quoted 5 business days for standard migrations.',
+      excerpt: 'Standard Google Workspace migrations are completed within five (5) business days of cutover. This guide applies to migrations scheduled between January 2023 and June 2025.' },
+    { id: 't-sop', question: 'timeline', client: null, source: 'docs', title: 'Google Workspace Migration SOP v3',
+      owner: 'Priya Nair, Delivery Lead', contact: 'priya', date: '2025-07-01', dateLabel: 'Effective',
+      role: 'claim', status: 'approved', authority: 'policy', from: '2025-07-01', until: null, supersedes: 't-guide',
+      says: { rule: 'lookup', fact: 'migrationType', map: { standard: '7d', enterprise: '15d' } },
+      summary: 'Sets 7 business days for Standard migrations and 15 for Enterprise migrations.',
+      finding: 'The Migration SOP sets 7 business days for Standard migrations and 15 for Enterprise migrations.',
+      excerpt: '§2.1 Timelines. Quote 7 business days for a Standard migration and 15 business days for an Enterprise migration (more than 500 users, multiple domains or more than 50 shared drives). The migration type is recorded in the client’s signed statement of work.\n\nThis SOP replaces the Migration Timelines Guide 2023.' },
+    { id: 't-sync', question: 'timeline', client: null, source: 'meet', title: 'Delivery team sync — transcript',
+      owner: 'Recorded in Google Meet', contact: 'priya', date: '2026-12-09', dateLabel: 'Recorded',
+      role: 'claim', status: 'discussion', says: '3d',
+      summary: 'Discussed promising 3 days with new tooling. No decision was recorded.',
+      excerpt: 'Jordan Ellis: With the new transfer tooling, I think we could start promising three days.\nPriya Nair: Let’s pilot it on two migrations first. Nothing changes in what we quote until the SOP is updated.' },
+    { id: 't-lark-sow', question: 'timeline', client: 'larkfield', source: 'docs', title: 'Statement of Work — Larkfield Logistics',
+      owner: 'Marcus Lee, Account Director', contact: 'marcus', date: '2026-11-20', dateLabel: 'Signed',
+      role: 'fact', fact: 'migrationType', value: 'standard', status: 'signed', authority: 'agreement', from: '2026-11-20', until: null,
+      summary: 'Lists the migration type as Standard: 240 users on one domain.',
+      finding: 'Larkfield’s signed statement of work lists the migration type as Standard (240 users, one domain).',
+      excerpt: '3. Migration details\nMigration type: Standard\nUsers: 240\nDomains: 1 (larkfield.example)\nSigned by both parties on November 20, 2026.' },
+    { id: 't-harb-sow', question: 'timeline', client: 'harbor', source: 'docs', title: 'Statement of Work — Harbor & Pine Legal',
+      owner: 'Aisha Rahman, Account Director', contact: 'aisha', date: '2026-10-02', dateLabel: 'Signed',
+      role: 'fact', fact: 'migrationType', value: 'enterprise', status: 'signed', authority: 'agreement', from: '2026-10-02', until: null,
+      summary: 'Lists the migration type as Enterprise: 820 users across 3 domains.',
+      finding: 'Harbor & Pine’s signed statement of work lists the migration type as Enterprise (820 users, 3 domains).',
+      excerpt: '3. Migration details\nMigration type: Enterprise\nUsers: 820\nDomains: 3\nShared drives: approximately 140\nSigned by both parties on October 2, 2026.' },
+    { id: 't-bright-sow', question: 'timeline', client: 'brightwater', source: 'docs', title: 'Statement of Work — Brightwater Clinics',
+      owner: 'Tom Becker, Account Manager', contact: 'tom', date: '2026-12-01', dateLabel: 'Signed',
+      role: 'fact', fact: 'migrationType', value: null, status: 'signed', authority: 'agreement', from: '2026-12-01', until: null,
+      summary: 'Covers Gmail and Calendar for 310 users, but doesn’t state a migration type.',
+      finding: 'Brightwater’s signed statement of work covers Gmail and Calendar for 310 users across four clinic sites.',
+      excerpt: '3. Migration details\nUsers: 310 across four clinic sites\nServices: Gmail and Google Calendar migration\nSigned by both parties on December 1, 2026.' },
+
+    // ---- Discount ----
+    { id: 'd-policy', question: 'discount', client: null, source: 'docs', title: 'Pricing Policy 2026',
+      owner: 'Finance Department', contact: 'dana', date: '2026-01-05', dateLabel: 'Effective',
+      role: 'claim', status: 'approved', authority: 'policy', from: '2026-01-05', until: null,
+      says: { rule: 'threshold', param: 'discount', max: 15, within: 'yes', above: 'approval', condition: 'approval' },
+      summary: 'Allows discounts up to and including 15% without additional approval.',
+      finding: 'Company policy allows discounts up to and including 15% without additional approval.',
+      excerpt: '4.2 Discounts. Account managers may offer discounts up to and including 15%. Discounts exceeding 15% require written approval from the Pricing Director for that client and percentage.' },
+    { id: 'd-lark-email', question: 'discount', client: 'larkfield', source: 'gmail', title: 'Discount request — Larkfield Logistics',
+      owner: 'Marcus Lee to Dana Okafor', contact: 'marcus', date: '2026-12-15', dateLabel: 'Sent',
+      role: 'context', status: 'request',
+      summary: 'Confirms Larkfield requested 20% on December 15.',
+      finding: 'Larkfield requested a 20% discount on December 15.',
+      excerpt: 'Hi Dana,\nLarkfield Logistics has requested a 20% discount on its upcoming Google Workspace migration. Could you confirm whether we can accommodate this request?\nThanks,\nMarcus' },
+    { id: 'd-lark-row', question: 'discount', client: 'larkfield', source: 'sheets', title: 'Discount Approval Tracker',
+      owner: 'Dana Okafor, Pricing Director', contact: 'dana', date: '2026-12-16', dateLabel: 'Last updated',
+      role: 'condition', condition: 'approval', status: 'pending', covers: { client: 'larkfield', param: 'discount', amount: 20 },
+      summary: 'Shows Larkfield’s 20% request as pending as of December 16.',
+      table: { cols: ['Client', 'Discount', 'Status', 'Approver', 'Updated'], rows: [['Larkfield Logistics', '20%', 'Pending', 'Dana Okafor', 'Dec 16, 2026']] } },
+    { id: 'd-harb-email', question: 'discount', client: 'harbor', source: 'gmail', title: 'Discount request — Harbor & Pine Legal',
+      owner: 'Aisha Rahman to Dana Okafor', contact: 'aisha', date: '2026-11-24', dateLabel: 'Sent',
+      role: 'context', status: 'request',
+      summary: 'Confirms Harbor & Pine requested 20% on November 24.',
+      finding: 'Harbor & Pine requested a 20% discount on November 24.',
+      excerpt: 'Hi Dana,\nHarbor & Pine Legal would like a 20% discount if they sign the three-year support term. Can we approve this?\nThanks,\nAisha' },
+    { id: 'd-harb-row', question: 'discount', client: 'harbor', source: 'sheets', title: 'Discount Approval Tracker',
+      owner: 'Dana Okafor, Pricing Director', contact: 'dana', date: '2026-11-28', dateLabel: 'Last updated',
+      role: 'condition', condition: 'approval', status: 'confirmed', covers: { client: 'harbor', param: 'discount', amount: 20 },
+      summary: 'Shows 20% approved for Harbor & Pine on November 28.',
+      finding: 'The Pricing Director approved 20% for Harbor & Pine Legal on November 28.',
+      table: { cols: ['Client', 'Discount', 'Status', 'Approver', 'Updated'], rows: [['Harbor & Pine Legal', '20%', 'Approved', 'Dana Okafor', 'Nov 28, 2026']] } },
+
+    // ---- Shared drive scope ----
+    { id: 's-lark-sow', question: 'scope', client: 'larkfield', source: 'docs', title: 'Statement of Work — Larkfield Logistics',
+      owner: 'Marcus Lee, Account Director', contact: 'marcus', date: '2026-11-20', dateLabel: 'Signed',
+      role: 'claim', status: 'signed', authority: 'agreement', from: '2026-11-20', until: null, says: 'incl',
+      summary: 'Includes shared drives (about 35) in scope.',
+      excerpt: '2. Scope of services\nIn scope: user mailboxes, calendars, contacts, My Drive files and shared drives (approximately 35).' },
+    { id: 's-lark-order', question: 'scope', client: 'larkfield', source: 'pdf', title: 'Order Form — Larkfield Logistics.pdf',
+      owner: 'Nadia Haddad, Contracts Manager', contact: 'nadia', date: '2026-11-18', dateLabel: 'Signed',
+      role: 'claim', status: 'signed', authority: 'agreement', from: '2026-11-18', until: null, says: 'excl',
+      summary: 'Lists shared drive migration as not included.',
+      excerpt: 'Line items\n1. Mailbox and calendar migration (240 users): Included\n2. My Drive migration: Included\n3. Shared drive migration: Not included\nSigned November 18, 2026.' },
+    { id: 's-lark-kickoff', question: 'scope', client: 'larkfield', source: 'meet', title: 'Larkfield kickoff — transcript',
+      owner: 'Recorded in Google Meet', contact: 'marcus', date: '2026-12-12', dateLabel: 'Recorded',
+      role: 'claim', status: 'discussion', says: 'incl',
+      summary: 'Records the client’s IT lead assuming shared drives were included. Nobody confirmed it.',
+      excerpt: 'Dev Patel (Larkfield IT): And our shared drives come across too, right?\nCloudasta project manager: I’ll check the paperwork and confirm.' },
+    { id: 's-harb-sow', question: 'scope', client: 'harbor', source: 'docs', title: 'Statement of Work — Harbor & Pine Legal',
+      owner: 'Aisha Rahman, Account Director', contact: 'aisha', date: '2026-10-02', dateLabel: 'Signed',
+      role: 'claim', status: 'signed', authority: 'agreement', from: '2026-10-02', until: null, says: 'incl',
+      summary: 'Includes all 140 shared drives in scope.',
+      finding: 'Harbor & Pine’s signed statement of work includes all 140 shared drives.',
+      excerpt: '2. Scope of services\nIn scope: mailboxes, calendars, My Drive and all shared drives (approximately 140), mapped to new owners before cutover.' },
+    { id: 's-harb-plan', question: 'scope', client: 'harbor', source: 'sheets', title: 'Migration Plan — Harbor & Pine Legal',
+      owner: 'Priya Nair, Delivery Lead', contact: 'priya', date: '2026-11-15', dateLabel: 'Approved',
+      role: 'claim', status: 'approved', authority: 'record', from: '2026-11-15', until: null, says: 'incl',
+      summary: 'Schedules all 140 shared drives in wave 3.',
+      finding: 'The approved migration plan schedules all 140 shared drives in wave 3.',
+      table: { cols: ['Wave', 'Workstream', 'Status'], rows: [['1', 'Mailboxes and calendars', 'Planned'], ['2', 'My Drive', 'Planned'], ['3', 'Shared drives (140)', 'Planned']] } },
+    { id: 's-bright-sow', question: 'scope', client: 'brightwater', source: 'docs', title: 'Statement of Work — Brightwater Clinics',
+      owner: 'Tom Becker, Account Manager', contact: 'tom', date: '2026-12-01', dateLabel: 'Signed',
+      role: 'claim', status: 'signed', authority: 'agreement', from: '2026-12-01', until: null, says: 'excl',
+      summary: 'Excludes shared drives, to be quoted separately if requested.',
+      finding: 'Brightwater’s signed statement of work excludes shared drives.',
+      excerpt: '2. Scope of services\nIn scope: Gmail and Google Calendar for 310 users.\nOut of scope: shared drives (to be quoted separately if requested).' },
+    { id: 's-bright-plan', question: 'scope', client: 'brightwater', source: 'sheets', title: 'Migration Plan — Brightwater Clinics',
+      owner: 'Priya Nair, Delivery Lead', contact: 'priya', date: '2026-12-12', dateLabel: 'Approved',
+      role: 'claim', status: 'approved', authority: 'record', from: '2026-12-12', until: null, says: 'incl',
+      summary: 'Lists 12 shared drives as a planned workstream.',
+      table: { cols: ['Wave', 'Workstream', 'Status'], rows: [['1', 'Gmail and Calendar', 'Planned'], ['2', 'Shared drives (12)', 'Planned']] } },
+    { id: 's-bright-email', question: 'scope', client: 'brightwater', source: 'gmail', title: 'Adding shared drives — Brightwater IT',
+      owner: 'Ruth Alvarez (client) to Tom Becker', contact: 'tom', date: '2026-12-10', dateLabel: 'Sent',
+      role: 'claim', status: 'request', says: 'incl',
+      summary: 'Asks to add Brightwater’s 12 shared drives to the migration.',
+      excerpt: 'Hi Tom,\nCould we add our 12 shared drives to the migration as well? Happy to discuss the cost.\nRuth Alvarez, IT Manager, Brightwater Clinics' },
+
+    // ---- Migration date ----
+    { id: 'm-lark-email', question: 'date', client: 'larkfield', source: 'gmail', title: 'Cutover date — Larkfield IT',
+      owner: 'Dev Patel (client) to Priya Nair', contact: 'priya', date: '2026-12-14', dateLabel: 'Sent',
+      role: 'claim', status: 'request', says: '2027-01-15',
+      summary: 'Asks for a cutover on Friday, January 15.',
+      excerpt: 'Hi Priya,\nCould we do the cutover on Friday, January 15? That works best around our quarter-end.\nDev Patel, IT Director, Larkfield Logistics' },
+    { id: 'm-lark-cal', question: 'date', client: 'larkfield', source: 'calendar', title: 'Migration Calendar — Larkfield cutover',
+      owner: 'Priya Nair, Delivery Lead', contact: 'priya', date: '2026-12-16', dateLabel: 'Approved',
+      role: 'claim', status: 'approved', authority: 'record', from: '2026-12-16', until: null, says: '2027-01-15',
+      summary: 'Schedules the cutover for Friday, January 15, 2027.',
+      finding: 'The migration calendar has the Larkfield cutover approved for Friday, January 15, 2027.',
+      excerpt: 'Larkfield Logistics — cutover\nFriday, January 15, 2027 · 6:00 PM – 11:00 PM\nApproved by Delivery (Priya Nair) on December 16, 2026' },
+    { id: 'm-lark-ready', question: 'date', client: 'larkfield', source: 'sheets', title: 'Engineering Readiness Tracker — Larkfield',
+      owner: 'Sam Ruiz, Engineering Lead', contact: 'sam', date: '2026-12-17', dateLabel: 'Last updated',
+      role: 'condition', condition: 'readiness', status: 'pending', statusLabel: 'Sign-off pending',
+      summary: 'Shows shared drive mapping still in progress and sign-off pending.',
+      table: { cols: ['Check', 'Status'], rows: [['DNS verification', 'Done'], ['User provisioning', 'Done'], ['Shared drive mapping', 'In progress'], ['Engineering sign-off', 'Pending']] } },
+    { id: 'm-harb-cal1', question: 'date', client: 'harbor', source: 'calendar', title: 'Migration Calendar — Harbor & Pine cutover (original)',
+      owner: 'Priya Nair, Delivery Lead', contact: 'priya', date: '2026-11-01', dateLabel: 'Approved',
+      role: 'claim', status: 'approved', authority: 'record', from: '2026-11-01', until: null, says: '2027-01-25',
+      summary: 'Originally scheduled the cutover for Monday, January 25, 2027.',
+      excerpt: 'Harbor & Pine Legal — cutover\nMonday, January 25, 2027 · 7:00 PM – 1:00 AM' },
+    { id: 'm-harb-cal2', question: 'date', client: 'harbor', source: 'calendar', title: 'Migration Calendar — Harbor & Pine cutover (rescheduled)',
+      owner: 'Priya Nair, Delivery Lead', contact: 'priya', date: '2026-12-10', dateLabel: 'Approved',
+      role: 'claim', status: 'approved', authority: 'record', from: '2026-12-10', until: null, supersedes: 'm-harb-cal1', says: '2027-02-01',
+      summary: 'Moves the cutover to Monday, February 1, 2027, replacing the original entry.',
+      finding: 'The migration calendar has the Harbor & Pine cutover approved for Monday, February 1, 2027.',
+      excerpt: 'Harbor & Pine Legal — cutover (rescheduled)\nMonday, February 1, 2027 · 7:00 PM – 1:00 AM\nMoved from January 25 at the client’s request. Replaces the original entry.' },
+    { id: 'm-harb-ready', question: 'date', client: 'harbor', source: 'sheets', title: 'Engineering Readiness Tracker — Harbor & Pine',
+      owner: 'Sam Ruiz, Engineering Lead', contact: 'sam', date: '2026-12-15', dateLabel: 'Last updated',
+      role: 'condition', condition: 'readiness', status: 'confirmed', statusLabel: 'Signed off',
+      summary: 'Shows all readiness checks passed and signed off on December 15.',
+      finding: 'Engineering signed off readiness on December 15.',
+      table: { cols: ['Check', 'Status'], rows: [['DNS verification', 'Done'], ['User provisioning', 'Done'], ['Shared drive mapping', 'Done'], ['Engineering sign-off', 'Signed off by Sam Ruiz, Dec 15']] } },
+    { id: 'm-bright-email', question: 'date', client: 'brightwater', source: 'gmail', title: 'Cutover timing — Brightwater IT',
+      owner: 'Ruth Alvarez (client) to Tom Becker', contact: 'tom', date: '2026-12-11', dateLabel: 'Sent',
+      role: 'claim', status: 'request', says: '2027-03-05',
+      summary: 'Asks for a cutover on Friday, March 5, after Brightwater’s audit.',
+      excerpt: 'Hi Tom,\nWe’re hoping for a cutover on Friday, March 5, once our compliance audit is finished. Is that possible?\nRuth Alvarez, IT Manager, Brightwater Clinics' },
+
+    // ---- Weekend support ----
+    { id: 'w-lark-old', question: 'support', client: 'larkfield', source: 'pdf', title: 'Support Agreement 2024–25 — Larkfield Logistics.pdf',
+      owner: 'Lena Fischer, Support Manager', contact: 'lena', date: '2024-01-01', dateLabel: 'Signed',
+      role: 'claim', status: 'signed', authority: 'agreement', from: '2024-01-01', until: '2025-12-31', says: 'yes',
+      summary: 'Covered support 7 days a week, including weekends.',
+      excerpt: '5. Support hours\nSupport is available 7 days a week, 8:00 AM – 8:00 PM, including weekends.' },
+    { id: 'w-lark-new', question: 'support', client: 'larkfield', source: 'docs', title: 'Support Agreement 2026–27 — Larkfield Logistics',
+      owner: 'Lena Fischer, Support Manager', contact: 'lena', date: '2025-12-15', dateLabel: 'Signed',
+      role: 'claim', status: 'signed', authority: 'agreement', from: '2026-01-01', until: '2027-12-31', says: null,
+      summary: 'Covers business hours, 8:00 AM – 6:00 PM, but doesn’t mention weekends.',
+      finding: 'Larkfield’s current support agreement (2026–27) covers business hours, 8:00 AM – 6:00 PM local time.',
+      excerpt: '5. Support hours\nSupport is available during business hours, 8:00 AM – 6:00 PM local time.\nResponse targets: Priority 1 within 1 hour; Priority 2 within 4 hours.' },
+    { id: 'w-lark-review', question: 'support', client: 'larkfield', source: 'meet', title: 'Larkfield quarterly review — transcript',
+      owner: 'Recorded in Google Meet', contact: 'marcus', date: '2026-12-03', dateLabel: 'Recorded',
+      role: 'claim', status: 'discussion', says: null,
+      summary: 'Records the client asking whether weekend cover carried over. No answer was given.',
+      excerpt: 'Larkfield: Does the weekend cover carry over from last year?\nMarcus Lee: Good question. I’ll double-check and come back to you.' },
+    { id: 'w-harb', question: 'support', client: 'harbor', source: 'docs', title: 'Support Agreement 2026–28 — Harbor & Pine Legal',
+      owner: 'Lena Fischer, Support Manager', contact: 'lena', date: '2025-12-20', dateLabel: 'Signed',
+      role: 'claim', status: 'signed', authority: 'agreement', from: '2026-01-01', until: '2028-12-31', says: 'yes',
+      summary: 'Includes priority support 7 days a week, including weekends and public holidays.',
+      finding: 'Harbor & Pine’s current support agreement (2026–28) includes support 7 days a week, including weekends.',
+      excerpt: '5. Support hours\nPriority support is available 7 days a week, including weekends and public holidays, 7:00 AM – 11:00 PM.' },
+    { id: 'w-bright-old', question: 'support', client: 'brightwater', source: 'pdf', title: 'Support Agreement 2025–26 — Brightwater Clinics.pdf',
+      owner: 'Lena Fischer, Support Manager', contact: 'lena', date: '2025-11-20', dateLabel: 'Signed',
+      role: 'claim', status: 'signed', authority: 'agreement', from: '2025-12-01', until: '2026-11-30', says: 'no',
+      summary: 'Covered weekdays only.',
+      excerpt: '5. Support hours\nMonday to Friday, 8:00 AM – 6:00 PM. Weekend support is not included.' },
+    { id: 'w-bright-new', question: 'support', client: 'brightwater', source: 'docs', title: 'Support Agreement 2027 — Brightwater Clinics',
+      owner: 'Lena Fischer, Support Manager', contact: 'lena', date: '2026-12-12', dateLabel: 'Signed',
+      role: 'claim', status: 'signed', authority: 'agreement', from: '2027-01-01', until: '2027-12-31', says: 'yes',
+      summary: 'Adds weekend support for clinic systems.',
+      excerpt: '5. Support hours\nEffective January 1, 2027: support is available 7 days a week, including weekends, for clinic scheduling and email systems.' }
+  ]
+};
+</script>
+
+<!-- ============================================================
+     2) DECISION ENGINE: deterministic rules, no page access.
+     The same records and inputs always give the same result.
+     ============================================================ -->
+<script id="engine">
+(function (root) {
+  'use strict';
+  var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  var DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  var STATUS = { signed: 'Signed', approved: 'Approved', request: 'Request, not an approval', discussion: 'Discussion, no decision',
+                 draft: 'Draft, not signed', withdrawn: 'Withdrawn', pending: 'Pending', confirmed: 'Approved', declined: 'Declined' };
+  var SOURCE = { docs: 'Google Docs', gmail: 'Gmail', sheets: 'Google Sheets', meet: 'Google Meet', calendar: 'Google Calendar', pdf: 'PDF in Google Drive' };
+  var SIGNAL = { request: 'a request', discussion: 'a discussion', draft: 'an unsigned draft' };
+  var TONE_ORDER = { ok: 0, bad: 1, warn: 2, info: 3, muted: 4 };
+
+  function str(x) { return x === undefined || x === null ? '' : String(x).trim(); }
+  function isDate(s) {
+    if (typeof s !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+    var t = Date.parse(s + 'T00:00:00Z');
+    return !isNaN(t) && new Date(t).toISOString().slice(0, 10) === s;   // rejects 2027-02-30
+  }
+  function mdy(d) { var p = d.split('-'); return MONTHS[+p[1] - 1] + ' ' + (+p[2]) + ', ' + p[0]; }
+  function longDate(d) { return DAYS[new Date(d + 'T00:00:00Z').getUTCDay()] + ', ' + mdy(d); }
+  function uniq(a) { return a.filter(function (x, i) { return a.indexOf(x) === i; }); }
+  function list(a) { a = uniq(a); return a.length <= 1 ? (a[0] || '') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; }
+  function cap(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
+  function lc(s) { return s ? s.charAt(0).toLowerCase() + s.slice(1) : s; }
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+  function find(arr, id) { return arr.filter(function (x) { return x.id === id; })[0] || null; }
+  function fill(t, vars) { return String(t).replace(/\{(\w+)\}/g, function (m, k) { return vars[k] !== undefined && vars[k] !== '' ? vars[k] : m; }); }
+
+  // The only way records reach a decision: company-wide records plus the selected client's own records.
+  function recordsFor(data, qid, cid) {
+    return data.records.filter(function (r) { return r.question === qid && (r.client === null || r.client === cid); }).map(clone);
+  }
+
+  // Validates what the employee typed. Company evidence is never typed in.
+  function validate(q, params, asOf) {
+    var ins = q.inputs || [];
+    for (var i = 0; i < ins.length; i++) {
+      var p = ins[i], s = str(params[p.key]);
+      if (s === '') { if (p.required) return { field: p.key, message: p.empty }; continue; }
+      if (p.type === 'percent') {
+        if (!/^\d{1,3}(\.\d{1,2})?$/.test(s)) return { field: p.key, message: 'Enter the discount as a number, like 15 or 12.5.' };
+        if (Number(s) > 100) return { field: p.key, message: 'The discount must be between 0% and 100%.' };
+      } else if (p.type === 'date') {
+        if (!isDate(s)) return { field: p.key, message: 'Enter a real date, or leave it blank.' };
+        if (s <= asOf) return { field: p.key, message: 'Choose a date after ' + mdy(asOf) + '.' };
+      }
+    }
+    return null;
+  }
+
+  // Standing of a record on the check date. The file format (source) is never consulted.
+  function classify(r, asOf) {
+    if (r.status === 'withdrawn') return 'withdrawn';
+    if (r.role === 'condition') return 'condition';
+    if (r.role === 'context') return 'context';
+    if (r.status !== 'approved' && r.status !== 'signed') return 'signal';   // request, discussion, draft, unknown
+    if (!isDate(r.from) || (r.until && (!isDate(r.until) || r.until < r.from))) return 'incomplete';
+    if (r.from > asOf) return 'future';
+    if (r.until && r.until < asOf) return 'expired';
+    return 'current';
+  }
+
+  // What a record claims: a fixed value, nothing (silent), or a rule applied to the employee's input or a client fact.
+  function resolve(r, params, factOf) {
+    var s = r.says;
+    if (s === null || s === undefined || s === '') return null;
+    if (typeof s === 'string') return { value: s, conditions: [] };
+    if (s.rule === 'threshold') {
+      var n = Number(params[s.param]);
+      return n > s.max
+        ? { value: s.above, conditions: [s.condition], max: s.max, note: n + '% is above the ' + s.max + '% limit, so written approval is required.' }
+        : { value: s.within, conditions: [], max: s.max, note: n + '% is within the ' + s.max + '% limit (“up to and including”).' };
+    }
+    if (s.rule === 'lookup') {
+      var fct = factOf(s.fact);
+      if (fct.value === null || !s.map[fct.value]) return { value: null, gap: s.fact, gapConflict: !!fct.conflict, conditions: [] };
+      return { value: s.map[fct.value], conditions: [], fact: { key: s.fact, value: fct.value, recs: fct.recs } };
+    }
+    return null;
+  }
+
+  // An approval only counts for the client and the exact amount it was given for.
+  function covers(r, params, cid) {
+    var c = r.covers;
+    if (!c) return true;
+    if (c.client && c.client !== cid) return false;
+    if (c.param) return Number(params[c.param]) === Number(c.amount);
+    return true;
+  }
+
+  function evaluate(data, qid, cid, params, override) {
+    var q = find(data.questions, qid);
+    if (!q) throw new Error('Unknown question: ' + qid);
+    var client = find(data.clients, cid);
+    if (!client) return { state: 'invalid', field: 'client', message: 'Choose a client.' };
+    params = params || {};
+    var bad = validate(q, params, data.asOf);
+    if (bad) return { state: 'invalid', field: bad.field, message: bad.message };
+
+    var asOf = data.asOf;
+    var recs = override ? override.map(clone) : recordsFor(data, qid, cid);
+    var asked = q.compareParam ? str(params[q.compareParam]) : '';
+    var V = { client: client.name, short: client.short };
+    if (str(params.discount) !== '') V.discount = String(Number(params.discount));
+    if (asked) V.date = V.asked = longDate(asked);
+    var pick = function (t) { return t && typeof t === 'object' ? (asked ? t.with : t.without) : t; };
+    var f = function (t, extra) { return fill(pick(t), extra ? Object.assign({}, V, extra) : V); };
+    var optOf = function (v) { return (q.options && q.options[v]) || q.template || {}; };
+    var valueText = function (v) { return q.valueType === 'date' ? longDate(v) : (optOf(v).label || String(v)); };
+    var say = function (v, key) { return f(optOf(v)[key] || '{value}', { value: valueText(v) }); };
+
+    var byId = {}, cls = {}, claim = {};
+    recs.forEach(function (r) { byId[r.id] = r; cls[r.id] = classify(r, asOf); });
+    var factOf = function (key) {
+      var rs = recs.filter(function (r) { return r.role === 'fact' && r.fact === key && cls[r.id] === 'current' && r.value !== null && r.value !== undefined; });
+      var vals = uniq(rs.map(function (r) { return r.value; }));
+      return vals.length === 1 ? { value: vals[0], recs: rs } : { value: null, conflict: vals.length > 1, recs: rs };
+    };
+    recs.forEach(function (r) { if (r.role === 'claim') claim[r.id] = resolve(r, params, factOf); });
+    var val = function (r) { var c = claim[r.id]; return c && c.value !== null && c.value !== undefined ? c.value : null; };
+
+    // Replacement: only a current, approved record can replace another. Mutual claims cancel out.
+    var replacedBy = {}, mutual = {};
+    recs.forEach(function (r) {
+      var t = r.supersedes && r.supersedes !== r.id ? byId[r.supersedes] : null;
+      if (!t || cls[r.id] !== 'current') return;
+      if (cls[t.id] === 'current' && t.supersedes === r.id) { mutual[r.id] = t.id; return; }
+      replacedBy[t.id] = r.id;
+    });
+
+    var official = recs.filter(function (r) { return r.role === 'claim' && cls[r.id] === 'current' && !replacedBy[r.id]; });
+    var speaking = official.filter(function (r) { return val(r) !== null; });
+    var gov = q.governedBy;   // e.g. signed agreements govern commitments within their scope
+    var govSpeaking = gov ? speaking.filter(function (r) { return r.authority === gov; }) : [];
+    var deciding = govSpeaking.length ? govSpeaking : speaking;
+    var subordinate = govSpeaking.length ? speaking.filter(function (r) { return r.authority !== gov; }) : [];
+    var values = uniq(deciding.map(val));
+    var gapped = official.filter(function (r) { return claim[r.id] && claim[r.id].gap; });
+    var silent = official.filter(function (r) { return !claim[r.id] && (!gov || r.authority === gov); });
+
+    var R = { state: '', status: '', tone: '', question: f(q.heading), client: client.name, clientId: client.id, answer: '',
+              verified: [], unverified: [], conflicts: [], conflictNote: '', clarify: [], sources: [], contacts: [], email: null };
+    var who = [], ask = '', conds = {}, decided = null;
+    var finding = function (r) { var t = r.finding || (r.title + ': ' + lc(r.summary)); if (R.verified.indexOf(t) === -1) R.verified.push(t); };
+    var clarifyItem = function (r, why) { R.clarify.push({ id: r.id, title: r.title, date: mdy(r.date), text: cap(r.summary) + ' ' + why }); };
+    var historyNotes = function () {
+      recs.forEach(function (r) {
+        if (r.role !== 'claim' || replacedBy[r.id]) return;
+        var c = cls[r.id];
+        if (c === 'signal' && r.client === null) return;   // company-wide discussion: shown in records only
+        if (c === 'expired') clarifyItem(r, 'It expired on ' + mdy(r.until) + ', so it’s historical context only.');
+        else if (c === 'future') clarifyItem(r, 'It takes effect on ' + mdy(r.from) + ', so it doesn’t apply today.');
+        else if (c === 'signal') clarifyItem(r, 'This is ' + (SIGNAL[r.status] || 'an unapproved record') + ', not an approved decision.');
+        else if (c === 'incomplete') clarifyItem(r, 'It’s marked approved but has no valid effective date, so it can’t be relied on yet.');
+      });
+    };
+
+    if (!values.length) {
+      // ---- No approved, current record answers it ----
+      R.state = 'unclear'; R.tone = 'unclear';
+      if (gapped.length) {
+        var g = claim[gapped[0].id], fd = q.facts[g.gap];
+        R.status = g.gapConflict ? cap(fd.label) + ' unclear' : 'Missing ' + fd.label;
+        R.answer = f(fd.gapAnswer);
+        R.unverified.push(f(g.gapConflict ? fd.conflicting : fd.missing));
+        gapped.forEach(finding);
+        recs.forEach(function (r) { if (r.role === 'fact' && cls[r.id] === 'current') finding(r); });
+        who.push(fd.contact); ask = f(fd.ask);
+      } else if (silent.length) {
+        var s0 = silent[0];
+        R.status = gov === 'agreement' ? 'Not stated in agreement' : 'Not stated in records';
+        R.answer = s0.title + ' is current, but it doesn’t mention ' + q.subject + '.';
+        R.unverified.push('Whether ' + client.name + ' has ' + q.subject + '. ' + s0.title + ' doesn’t mention it.');
+        silent.forEach(finding);
+        who.push(s0.contact);
+        ask = 'Could you confirm whether the agreement for ' + client.name + ' includes ' + q.subject + '? ' + s0.title + ' doesn’t mention it.';
+      } else {
+        R.status = q.none.status; R.answer = f(q.none.answer); R.unverified.push(f(q.none.missing));
+        who.push(q.contact); ask = f(q.none.ask);
+      }
+      R.answer = 'We can’t confirm this yet. ' + R.answer + ' Don’t promise ' + client.short + ' anything either way until it’s confirmed.';
+      historyNotes();
+    } else if (values.length > 1) {
+      // ---- Equally authoritative records disagree ----
+      R.state = 'conflict'; R.tone = 'conflict'; R.status = 'Conflicting records';
+      var allSigned = deciding.every(function (r) { return r.status === 'signed'; });
+      deciding.forEach(function (r) { R.conflicts.push({ id: r.id, title: r.title, says: say(val(r), 'label'), text: cap(r.summary) }); who.push(r.contact); });
+      R.answer = 'We can’t confirm this yet. ' + (deciding.length > 2 ? 'Several ' : 'Two ') + (allSigned ? 'signed agreements' : 'approved records') +
+                 ' disagree, and neither replaces the other. Don’t give ' + client.short + ' an answer until this is resolved.';
+      var dates = deciding.map(function (r) { return r.from; }).sort();
+      var newest = deciding.filter(function (r) { return r.from === dates[dates.length - 1]; })[0];
+      R.conflictNote = (deciding.length > 2 ? 'All are ' : 'Both are ') + (allSigned ? 'signed' : 'approved') +
+        ' and current, and neither says it replaces the other. ' +
+        (dates[0] !== dates[dates.length - 1] ? newest.title + ' is newer, but newer doesn’t automatically override. ' : '') +
+        'A person needs to decide which is correct.';
+      ask = 'Could you confirm which is correct, and update or replace the other record so they match?';
+      historyNotes();
+    } else {
+      // ---- One approved answer; check the employee's input and any approvals it depends on ----
+      decided = values[0];
+      var o = optOf(decided);
+      V.value = valueText(decided);
+      deciding.forEach(function (r) { if (claim[r.id].max !== undefined) V.max = String(claim[r.id].max); });
+      deciding.forEach(finding);
+      deciding.forEach(function (r) { var fc = claim[r.id].fact; if (fc) fc.recs.forEach(finding); });
+      subordinate.filter(function (r) { return val(r) === decided; }).forEach(finding);
+
+      var required = uniq((q.prerequisites || []).concat([].concat.apply([], deciding.map(function (r) { return claim[r.id].conditions; }))));
+      required.forEach(function (id) {
+        var cr = recs.filter(function (r) { return r.role === 'condition' && r.condition === id && r.status !== 'withdrawn'; });
+        var fit = cr.filter(function (r) { return covers(r, params, client.id); });
+        var approvedOther = cr.filter(function (r) { return r.status === 'confirmed'; });
+        var st = fit.some(function (r) { return r.status === 'declined'; }) ? 'declined'
+               : fit.some(function (r) { return r.status === 'confirmed'; }) ? 'confirmed'
+               : fit.length ? 'pending' : approvedOther.length ? 'mismatch' : 'missing';
+        conds[id] = { id: id, def: q.conditions[id], status: st, recs: fit.length ? fit : approvedOther };
+        if (st === 'mismatch') V.approved = list(approvedOther.map(function (r) { return String(r.covers.amount); }));
+      });
+      var condList = required.map(function (id) { return conds[id]; });
+      var open = condList.filter(function (c) { return c.status === 'pending' || c.status === 'missing' || c.status === 'mismatch'; });
+      var declined = condList.filter(function (c) { return c.status === 'declined'; });
+      var condContacts = function (c) { var ps = c.recs.map(function (r) { return r.contact; }).filter(Boolean); return ps.length ? ps : [c.def.contact]; };
+
+      if (asked && asked !== decided) {
+        R.state = 'verified'; R.mismatch = true; R.tone = 'stop'; R.status = q.mismatch.status;
+        R.answer = f(o.mismatch);
+        var old = recs.filter(function (r) { return replacedBy[r.id] && val(r) === asked; })[0];
+        if (old) R.answer += ' That date was in ' + old.title + ', which has been replaced.';
+        R.conflicts.push({ id: null, title: 'Your proposed date', says: V.asked, text: 'The date you entered.' });
+        deciding.forEach(function (r) { R.conflicts.push({ id: r.id, title: r.title, says: V.value, text: cap(r.summary) }); who.push(r.contact); });
+        R.conflictNote = 'The approved schedule doesn’t match the date you entered. Moving the cutover would need a reschedule and a new readiness check.';
+        open.forEach(function (c) { R.unverified.push(f(c.def.unverified[c.status])); });
+        ask = f(q.mismatch.ask);
+      } else if (declined.length) {
+        R.state = 'verified'; R.tone = 'stop'; R.status = declined[0].def.status.declined;
+        R.answer = f(o.declined);
+        declined.forEach(function (c) { c.recs.forEach(finding); });
+      } else if (open.length) {
+        R.state = 'conditional'; R.tone = 'conditional';
+        R.status = open[0].def.status[open[0].status];
+        R.answer = f(o[open[0].status]);
+        open.forEach(function (c) { R.unverified.push(f(c.def.unverified[c.status])); who = who.concat(condContacts(c)); });
+        condList.filter(function (c) { return c.status === 'confirmed'; }).forEach(function (c) { c.recs.forEach(finding); });
+        ask = f(open[0].def.ask[open[0].status]);
+      } else {
+        R.state = 'verified'; R.tone = 'verified'; R.status = 'Verified';
+        condList.forEach(function (c) { c.recs.forEach(finding); });
+        R.answer = f(condList.length ? o.met : o.answer);
+        deciding.forEach(function (r) {
+          var fc = claim[r.id].fact;
+          if (fc) R.answer += ' ' + f(q.facts[fc.key].sentence, { fact: q.facts[fc.key].values[fc.value] });
+        });
+      }
+      // Approved internal records that contradict the governing agreement need correcting.
+      subordinate.filter(function (r) { return val(r) !== decided; }).forEach(function (r) {
+        clarifyItem(r, 'This doesn’t match the signed agreement, which governs what was committed.');
+        who.push(r.contact);
+        if (!ask) ask = 'Could you update ' + r.title + ' to match the signed agreement, or let me know if the agreement is changing?';
+      });
+      // Signed records that take effect later and would change the answer.
+      recs.forEach(function (r) {
+        if (r.role === 'claim' && cls[r.id] === 'future' && !replacedBy[r.id] && val(r) !== null && val(r) !== decided)
+          clarifyItem(r, 'It takes effect on ' + mdy(r.from) + ', so this answer will change then.');
+      });
+    }
+    recs.forEach(function (r) { if (r.role === 'context' && cls[r.id] === 'context') finding(r); });
+
+    // Why each record matters.
+    function explain(r) {
+      var c = cls[r.id], cl = claim[r.id], v = val(r);
+      var kind = r.status === 'signed' ? 'Signed' : 'Approved';
+      var says = v !== null ? '“' + say(v, 'label') + '”' : '';
+      var X = function (tag, tone, why, cite) { return { tag: tag, tone: tone, why: why, cite: cite !== false }; };
+      if (c === 'withdrawn') return X('Withdrawn', 'muted', 'Withdrawn by its owner, so it isn’t used.', false);
+      if (r.role === 'condition') {
+        if (!conds[r.condition]) return (R.state === 'verified' || R.state === 'conditional')
+          ? X('Not needed', 'muted', 'Not required for this answer.', false)
+          : X('Not assessed', 'muted', 'Only matters once there’s a single approved answer to confirm.', false);
+        if (!covers(r, params, client.id)) {
+          var forClient = (find(data.clients, r.covers.client) || client).name;
+          return X('Doesn’t cover this request', 'warn', (r.status === 'confirmed' ? 'Approves ' : 'Covers ') + r.covers.amount + '% for ' + forClient + ', not ' + V.discount + '%. An approval can’t be carried over to a different amount.');
+        }
+        if (r.status === 'confirmed') return X('Requirement met', 'ok', 'Confirms this requirement has been met.');
+        if (r.status === 'declined') return X('Declined', 'bad', 'The requirement was declined, so the answer is no.');
+        return X('Pending', 'warn', 'Still pending, so the requirement isn’t met yet. Pending isn’t the same as declined.');
+      }
+      if (c === 'context') return X('Context', 'info', 'Shows the request was made. A request isn’t an approval, so it can’t change the answer on its own.');
+      if (replacedBy[r.id]) return X('Replaced', 'muted', 'Replaced by ' + byId[replacedBy[r.id]].title + (c === 'expired' ? ', and expired on ' + mdy(r.until) : '') + '. Historical context only.', false);
+      if (c === 'signal') return X('Context only', 'info', cap(SIGNAL[r.status] || 'an unapproved record') + (says ? ' that says ' + says : '') + ', not an approved decision. It can flag a possible change, but it can’t override approved records.', r.client !== null);
+      if (c === 'incomplete') return X('Missing date', 'warn', 'Marked approved, but it has no valid effective date, so it can’t be relied on.');
+      if (c === 'future') return X('Not yet in effect', 'muted', kind + ', but it takes effect on ' + mdy(r.from) + (says ? ' (it says ' + says + ')' : '') + '. It doesn’t apply today.');
+      if (c === 'expired') return X('Expired', 'muted', (says ? 'Said ' + says + ', but it ' : 'It ') + 'expired on ' + mdy(r.until) + '. Historical context only.');
+      if (r.role === 'fact') {
+        var fd = q.facts[r.fact];
+        return r.value !== null && r.value !== undefined
+          ? X('Supports', 'ok', kind + ' and current. States the ' + fd.label + ': ' + fd.values[r.value] + '.')
+          : X('Doesn’t establish this', 'warn', kind + ' and current, but it doesn’t state the ' + fd.label + '.');
+      }
+      if (cl && cl.gap) return X('Doesn’t establish this', 'warn', kind + ' and current, but its answer depends on the ' + q.facts[cl.gap].label + ', which isn’t on record for ' + client.name + '.');
+      if (v === null) return X('Doesn’t establish this', 'warn', kind + ' and current, but it doesn’t mention ' + q.subject + '. Silence isn’t a yes or a no.');
+      var m = mutual[r.id] ? ' It and ' + byId[mutual[r.id]].title + ' each say they replace the other, so neither replacement counts.' : '';
+      if (R.state === 'conflict' && deciding.indexOf(r) !== -1) {
+        var others = deciding.filter(function (x) { return val(x) !== v; }).map(function (x) { return x.title; });
+        return X('Conflicts', 'bad', kind + ' and current. Says ' + says + ', but ' + list(others) + ' says otherwise, and neither replaces the other.' + m);
+      }
+      if (subordinate.indexOf(r) !== -1) return v === decided
+        ? X('Supports', 'ok', 'Approved and current, and it matches the signed agreement.')
+        : X('Doesn’t match agreement', 'warn', 'Approved, but it says ' + says + '. The signed agreement governs what was committed, so this record needs updating.');
+      if (deciding.indexOf(r) !== -1) return X('Supports', 'ok', kind + ' and current, so it sets the answer.' + (cl.note ? ' ' + cl.note : '') +
+        (cl.fact ? ' It applies ' + say(v, 'label') + ' because the ' + q.facts[cl.fact.key].label + ' is ' + q.facts[cl.fact.key].values[cl.fact.value] + '.' : '') + m);
+      return X('Not used', 'muted', 'Not used for this answer.', false);
+    }
+
+    R.sources = recs.map(function (r, i) {
+      var x = explain(r);
+      return { id: r.id, title: r.title, source: r.source, sourceLabel: SOURCE[r.source] || r.source, owner: r.owner,
+               date: r.date, dateLabel: r.dateLabel, status: r.statusLabel && r.role === 'condition' ? r.statusLabel : (STATUS[r.status] || r.status),
+               from: r.from || null, until: r.until || null, summary: r.summary, excerpt: r.excerpt || null, table: r.table || null,
+               scope: r.client === null ? 'company' : r.client, tag: x.tag, tone: x.tone, why: x.why, cite: x.cite, order: i };
+    }).sort(function (a, b) { return (TONE_ORDER[a.tone] - TONE_ORDER[b.tone]) || (a.order - b.order); });
+
+    var seen = {};
+    R.contacts = who.map(function (id) { return id === 'account' ? client.accountOwner : id; })
+      .filter(function (id) { if (!id || seen[id] || !data.people[id]) return false; seen[id] = true; return true; })
+      .map(function (id) { return Object.assign({ id: id }, data.people[id]); });
+
+    if (R.contacts.length && ask) {
+      var bullets = R.sources.filter(function (s) { return s.cite; }).map(function (s) {
+        var when = s.tag === 'Expired' ? ' (expired ' + mdy(s.until) + ')' : s.tag === 'Not yet in effect' ? ' (takes effect ' + mdy(s.from) + ')' : '';
+        return '- ' + s.title + when + ': ' + lc(s.summary);
+      });
+      R.email = {
+        to: R.contacts.map(function (p) { return p.email; }),
+        subject: f(q.email.subject),
+        body: 'Hi ' + list(R.contacts.map(function (p) { return p.name.split(' ')[0]; })) + ',\n\n' + f(q.email.intro) +
+              '\n\nHere’s what I found in our records:\n' + bullets.join('\n') + '\n\n' + ask + '\n\nThank you!'
+      };
+    }
+    return R;
+  }
+
+  root.CloudastaVerify = { evaluate: evaluate, recordsFor: recordsFor, validate: validate, classify: classify, covers: covers,
+                           isDate: isDate, mdy: mdy, longDate: longDate };
+})(globalThis);
+</script>
+
+<!-- ============================================================
+     3) INTERFACE: question → details → result → optional email draft.
+     ============================================================ -->
+<script id="ui">
+(function () {
+  'use strict';
+  function freeze(o) { Object.freeze(o); Object.keys(o).forEach(function (k) { if (o[k] && typeof o[k] === 'object' && !Object.isFrozen(o[k])) freeze(o[k]); }); return o; }
+  var D = freeze(globalThis.VERIFY_DATA), E = globalThis.CloudastaVerify;
+  var $ = function (id) { return document.getElementById(id); };
+  var Q = function (id) { return D.questions.filter(function (q) { return q.id === id; })[0]; };
+  var S = { qid: null, cid: null, params: { discount: '', date: '' }, result: null, mailFrom: null };
+
+  // Small DOM helper. Text is always set as text, never parsed as HTML.
+  function h(tag, attrs, kids) {
+    var n = document.createElement(tag);
+    Object.keys(attrs || {}).forEach(function (k) {
+      var v = attrs[k];
+      if (v === null || v === undefined || v === false) return;
+      if (k === 'text') n.textContent = v;
+      else if (k === 'svg') n.innerHTML = v;            // static icon markup only
+      else if (k.slice(0, 2) === 'on') n.addEventListener(k.slice(2), v);
+      else n.setAttribute(k, v === true ? '' : v);
+    });
+    (kids || []).forEach(function (c) { if (c !== null && c !== undefined) n.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
+    return n;
+  }
+
+  var ICON = {
+    docs: '<svg width="24" height="28" viewBox="0 0 24 28" aria-hidden="true"><path d="M2 2h14l6 6v18H2z" fill="#4285F4"/><path d="M16 2v6h6" fill="#A1C2FA"/><path d="M6 14h12M6 18h12M6 22h8" stroke="#fff" stroke-width="2"/></svg>',
+    sheets: '<svg width="24" height="28" viewBox="0 0 24 28" aria-hidden="true"><path d="M2 2h14l6 6v18H2z" fill="#0F9D58"/><path d="M16 2v6h6" fill="#87CEAC"/><rect x="6" y="13" width="12" height="9" fill="none" stroke="#fff" stroke-width="2"/><path d="M6 17.5h12M12 13v9" stroke="#fff" stroke-width="2"/></svg>',
+    gmail: '<svg width="26" height="20" viewBox="0 0 26 20" aria-hidden="true"><rect x="1" y="1" width="24" height="18" rx="2" fill="#fff" stroke="#C5CDD8"/><path d="M2 3l11 8 11-8" fill="none" stroke="#EA4335" stroke-width="2.6" stroke-linejoin="round"/></svg>',
+    meet: '<svg width="26" height="20" viewBox="0 0 26 20" aria-hidden="true"><rect x="1" y="3" width="16" height="14" rx="2" fill="#00832D"/><path d="M17 8l8-5v14l-8-5z" fill="#00AC47"/></svg>',
+    calendar: '<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="19" rx="2" fill="#fff" stroke="#4285F4" stroke-width="2"/><path d="M2 8h20" stroke="#4285F4" stroke-width="2"/><text x="12" y="19" text-anchor="middle" font-size="9" font-family="Arial" font-weight="700" fill="#1A73E8">31</text></svg>',
+    pdf: '<svg width="24" height="28" viewBox="0 0 24 28" aria-hidden="true"><path d="M2 2h14l6 6v18H2z" fill="#DB4437"/><path d="M16 2v6h6" fill="#F0A69F"/><text x="12" y="21" text-anchor="middle" font-size="7" font-family="Arial" font-weight="700" fill="#fff">PDF</text></svg>',
+    check: '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#17602F"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    cross: '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="#6E4300" stroke-width="2"/><path d="M8 12h8" stroke="#6E4300" stroke-width="2.4" stroke-linecap="round"/></svg>',
+    ask: '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="#1D4A85" stroke-width="2"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.5V14" fill="none" stroke="#1D4A85" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="17.2" r="1.2" fill="#1D4A85"/></svg>',
+    verified: '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7.5 12.5l3 3 6-6.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    conditional: '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v5l3.5 2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',
+    unclear: '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.5V14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="17.2" r="1.2" fill="currentColor"/></svg>',
+    conflict: '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l10 18H2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 10v5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="18" r="1.2" fill="currentColor"/></svg>',
+    stop: '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.5 8.5l7 7m0-7l-7 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',
+    chev: '<svg class="chev" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="#172A4C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    pencil: '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>',
+    mail: '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.5 6.5L12 13l8.5-6.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>'
+  };
+  var NEEDS = { timeline: 'Client', discount: 'Client · discount %', scope: 'Client', date: 'Client · optional date', support: 'Client' };
+
+  // ---------- Screen 1: search and pick a question ----------
+  var STOP = { the: 1, a: 1, an: 1, is: 1, are: 1, does: 1, do: 1, can: 1, we: 1, this: 1, client: 1, clients: 1, for: 1, to: 1, of: 1, our: 1, will: 1, has: 1, what: 1, s: 1, in: 1, it: 1 };
+  function words(s) { return s.toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9%\s-]/g, ' ').split(/\s+/).filter(Boolean); }
+  function score(q, query) {
+    var hay = words(q.prompt + ' ' + q.keywords), qs = words(query), useful = qs.filter(function (t) { return !STOP[t]; });
+    if (!qs.length) return 1;
+    return (useful.length ? useful : qs).filter(function (t) { return hay.some(function (w) { return w.indexOf(t) === 0; }); }).length;
+  }
+  function renderList() {
+    var query = $('q-search').value.trim(), ul = $('q-list');
+    var shown = D.questions.map(function (q) { return { q: q, s: score(q, query) }; }).filter(function (x) { return x.s > 0; });
+    if (query) shown.sort(function (a, b) { return b.s - a.s; });
+    ul.textContent = '';
+    shown.forEach(function (x) {
+      ul.appendChild(h('li', {}, [h('button', { type: 'button', class: 'qbtn', 'data-q': x.q.id, onclick: function () { openDetails(x.q.id); } }, [
+        h('span', { text: x.q.prompt }), h('span', { class: 'qneeds', text: 'Needs: ' + NEEDS[x.q.id] })
+      ])]));
+    });
+    $('q-empty').hidden = shown.length > 0;
+    $('q-count').textContent = !query ? 'This prototype supports these five questions.'
+      : shown.length ? shown.length + ' of 5 supported questions match.' : '';
+  }
+  $('q-search').addEventListener('input', renderList);
+  $('q-search').addEventListener('keydown', function (e) {
+    var first = $('q-list').querySelector('.qbtn');
+    if (e.key === 'ArrowDown' && first) { e.preventDefault(); first.focus(); }
+    if (e.key === 'Enter' && first && this.value.trim()) { e.preventDefault(); first.click(); }
+  });
+  $('q-list').addEventListener('keydown', function (e) {
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+    var btns = [].slice.call(this.querySelectorAll('.qbtn')), i = btns.indexOf(document.activeElement);
+    if (i === -1) return;
+    e.preventDefault();
+    if (e.key === 'ArrowUp' && i === 0) $('q-search').focus(); else (btns[i + (e.key === 'ArrowDown' ? 1 : -1)] || btns[i]).focus();
+  });
+  $('q-showall').addEventListener('click', function () { $('q-search').value = ''; renderList(); $('q-search').focus(); });
+
+  // ---------- Screen 2: only the details that change the answer ----------
+  D.clients.forEach(function (c) {
+    $('d-clients').appendChild(h('label', { class: 'chip' }, [
+      h('input', { type: 'radio', name: 'client', value: c.id, onchange: function () { S.cid = c.id; showClient(); clearError(); } }),
+      h('span', { text: c.name })
+    ]));
+  });
+  function showClient() {
+    var c = D.clients.filter(function (x) { return x.id === S.cid; })[0];
+    $('client-tag').hidden = !c;
+    $('client-tag').textContent = c ? 'Client: ' + c.name : '';
+  }
+  function clearError() {
+    $('d-error').textContent = '';
+    [].forEach.call(document.querySelectorAll('#details [aria-invalid]'), function (n) { n.removeAttribute('aria-invalid'); });
+  }
+  function openDetails(qid) {
+    var q = Q(qid);
+    S.qid = qid;
+    $('d-question').textContent = q.prompt;
+    [].forEach.call(document.querySelectorAll('input[name="client"]'), function (r) { r.checked = r.value === S.cid; });
+    var box = $('d-inputs');
+    box.textContent = '';
+    (q.inputs || []).forEach(function (inp) {
+      var id = 'f-' + inp.key, hintId = id + '-hint';
+      if (inp.type === 'percent') {
+        box.appendChild(h('div', { class: 'field' }, [
+          h('label', { for: id, text: inp.label }),
+          h('div', { class: 'suffix' }, [h('input', { id: id, type: 'text', inputmode: 'decimal', autocomplete: 'off', placeholder: 'e.g. 20', value: S.params[inp.key] || '' }), h('span', { text: '%', 'aria-hidden': 'true' })])
+        ]));
+      } else {
+        box.appendChild(h('div', { class: 'field' }, [
+          h('label', { for: id, text: inp.label }),
+          h('input', { id: id, type: 'date', class: 'date-input', 'aria-describedby': hintId, value: S.params[inp.key] || '' }),
+          h('p', { class: 'hint', id: hintId, text: inp.hint })
+        ]));
+      }
+    });
+    $('d-auto').textContent = q.auto;
+    clearError();
+    $('picker').hidden = true; $('details').hidden = false;
+    showView('home');
+    var target = document.querySelector('input[name="client"]:checked') || document.querySelector('input[name="client"]');
+    target.focus();
+  }
+  $('d-change').addEventListener('click', function () { showPicker(); });
+  $('details').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var q = Q(S.qid), params = {};
+    (q.inputs || []).forEach(function (inp) { params[inp.key] = $('f-' + inp.key).value; S.params[inp.key] = params[inp.key]; });
+    var res = E.evaluate(D, S.qid, S.cid, params);
+    if (res.state === 'invalid') {
+      $('d-error').textContent = res.message;
+      var field = res.field === 'client' ? document.querySelector('input[name="client"]') : $('f-' + res.field);
+      if (res.field !== 'client') field.setAttribute('aria-invalid', 'true');
+      field.focus();
+      return;
+    }
+    clearError();
+    S.result = res;
+    renderResult(res);
+    showView('result');
+    window.scrollTo(0, 0);
+    $('r-heading').focus();
+  });
+
+  // ---------- Screen 3: the result ----------
+  function section(title, kids) { return h('section', { class: 'block' }, [h('h3', { text: title })].concat(kids)); }
+  function bulletList(items, icon) {
+    return h('ul', { class: 'items' }, items.map(function (t) { return h('li', {}, [h('span', { svg: ICON[icon] }), h('span', { text: t })]); }));
+  }
+  function recordItem(s, i) {
+    var bodyId = 'rec-' + i;
+    var meta = [['Source', s.sourceLabel], ['Owner', s.owner], [s.dateLabel, E.mdy(s.date)], ['Status', s.status]];
+    if (s.from) meta.push(['In effect', E.mdy(s.from) + (s.until ? ' to ' + E.mdy(s.until) : ' onward')]);
+    meta.push(['Applies to', s.scope === 'company' ? 'All clients (company-wide)' : S.result.client]);
+    var evidence = s.table
+      ? h('div', { class: 'sheet-wrap' }, [h('table', { class: 'sheet' }, [
+          h('thead', {}, [h('tr', {}, s.table.cols.map(function (c) { return h('th', { scope: 'col', text: c }); }))]),
+          h('tbody', {}, s.table.rows.map(function (r) { return h('tr', {}, r.map(function (c) { return h('td', { text: c }); })); }))
+        ])])
+      : h('blockquote', { class: 'excerpt', text: s.excerpt });
+    var body = h('div', { class: 'rec-body', id: bodyId, hidden: true }, [
+      h('dl', { class: 'meta' }, [].concat.apply([], meta.map(function (m) { return [h('dt', { text: m[0] }), h('dd', { text: m[1] })]; }))),
+      evidence,
+      h('p', { class: 'why' }, [h('strong', { text: 'Why it matters: ' }), s.why])
+    ]);
+    var row = h('button', { type: 'button', class: 'rec-row', 'aria-expanded': 'false', 'aria-controls': bodyId,
+      onclick: function () { var open = row.getAttribute('aria-expanded') === 'true'; row.setAttribute('aria-expanded', String(!open)); body.hidden = open; } }, [
+      h('span', { svg: ICON[s.source] }),
+      h('span', { class: 'rec-title' }, [s.title, h('span', { class: 'rec-src', text: s.sourceLabel })]),
+      h('span', { class: 'rec-sum', text: s.summary }),
+      h('span', { class: 'tag tone-' + s.tone, text: s.tag }),
+      h('span', { svg: ICON.chev })
+    ]);
+    return h('li', { class: 'rec' }, [row, body]);
+  }
+  function renderResult(r) {
+    var card = $('result');
+    card.textContent = '';
+    card.appendChild(h('div', { class: 'r-head' }, [
+      h('p', { class: 'eyebrow', text: r.client }),
+      h('button', { type: 'button', class: 'link', onclick: function () { openDetails(S.qid); } }, [h('span', { svg: ICON.pencil }), 'Edit details'])
+    ]));
+    card.appendChild(h('h2', { class: 'r-q', id: 'r-heading', tabindex: '-1', text: r.question }));
+    card.appendChild(h('p', { class: 'pill t-' + r.tone }, [h('span', { svg: ICON[r.tone] }), h('span', { class: 'sr-only', text: 'Result: ' }), r.status]));
+    card.appendChild(h('p', { class: 'answer', text: r.answer }));
+
+    if (r.verified.length) card.appendChild(section('What we verified', [bulletList(r.verified, 'check')]));
+    if (r.unverified.length) card.appendChild(section('What we couldn’t verify', [bulletList(r.unverified, 'cross')]));
+    if (r.conflicts.length) card.appendChild(section('Where information conflicts', [
+      h('div', { class: 'conflicts' }, r.conflicts.map(function (c) {
+        return h('div', { class: 'conflict' }, [h('h4', { text: c.title }), h('p', { class: 'says', text: c.says }), h('p', { text: c.text })]);
+      })),
+      h('p', { class: 'note', text: r.conflictNote })
+    ]));
+    if (r.clarify.length) card.appendChild(section('What needs clarification', [
+      h('ul', { class: 'items' }, r.clarify.map(function (c) {
+        return h('li', {}, [h('span', { svg: ICON.ask }), h('span', {}, [h('strong', { text: c.title }), ' (' + c.date + '). ' + c.text])]);
+      }))
+    ]));
+
+    var list = h('ul', { class: 'recs', id: 'rec-list' }, r.sources.map(recordItem));
+    var toggle = h('button', { type: 'button', class: 'rec-toggle', 'aria-expanded': 'true', 'aria-controls': 'rec-list',
+      onclick: function () { var open = toggle.getAttribute('aria-expanded') === 'true'; toggle.setAttribute('aria-expanded', String(!open)); list.hidden = open; } },
+      [h('span', { text: 'Supporting records (' + r.sources.length + ')' }), h('span', { svg: ICON.chev })]);
+    card.appendChild(h('section', { class: 'block' }, [h('h3', {}, [toggle]), h('p', { class: 'hint', text: 'Select a record to see the original evidence and why it matters.' }), list]));
+
+    if (r.contacts.length) {
+      card.appendChild(h('section', { class: 'contact', 'aria-labelledby': 'who-title' }, [
+        h('div', { style: 'min-width:0' }, [
+          h('h3', { id: 'who-title', text: 'Who can confirm this?' }),
+          h('ul', { class: 'people' }, r.contacts.map(function (p) {
+            return h('li', {}, [h('strong', { text: p.name }), ' · ' + p.title, h('span', { class: 'email', text: p.email })]);
+          }))
+        ]),
+        r.email ? h('button', { type: 'button', class: 'btn btn-primary', id: 'draft-btn', onclick: openMail }, [h('span', { svg: ICON.mail }), 'Draft clarification email']) : null
+      ]));
+    }
+  }
+  $('r-another').addEventListener('click', function () { showPicker(); });
+  $('home-link').addEventListener('click', function () { showPicker(); });
+
+  // ---------- Email draft: prefilled, editable, never sent automatically ----------
+  function mailText() { return 'To: ' + $('m-to').value + '\nSubject: ' + $('m-subject').value + '\n\n' + $('m-body').value; }
+  function updateMailto() {
+    $('m-open').href = 'mailto:' + S.result.email.to.join(',') + '?subject=' + encodeURIComponent($('m-subject').value) + '&body=' + encodeURIComponent($('m-body').value);
+  }
+  function openMail() {
+    var m = S.result.email;
+    S.mailFrom = document.activeElement;
+    $('m-to').value = m.to.join(', ');
+    $('m-subject').value = m.subject;
+    $('m-body').value = m.body;
+    $('m-status').textContent = '';
+    updateMailto();
+    $('mail').showModal();
+    $('m-subject').focus();
+  }
+  $('m-subject').addEventListener('input', updateMailto);
+  $('m-body').addEventListener('input', updateMailto);
+  $('m-copy').addEventListener('click', function () {
+    var text = mailText(), done = function () { $('m-status').textContent = 'Email copied. Paste it into your email app.'; };
+    var fallback = function () {
+      var t = h('textarea', { style: 'position:fixed;left:-9999px', 'aria-hidden': 'true' }); t.value = text;
+      $('mail').appendChild(t); t.select();
+      var ok = false; try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      t.remove();
+      if (ok) done(); else { $('m-body').select(); $('m-status').textContent = 'Copying isn’t available here. The message is selected: press Ctrl+C or ⌘C.'; }
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback); else fallback();
+  });
+  $('mail').addEventListener('close', function () { if (S.mailFrom && S.mailFrom.focus) S.mailFrom.focus(); });
+
+  // ---------- Views ----------
+  function showView(v) { $('v-home').hidden = v !== 'home'; $('v-result').hidden = v !== 'result'; }
+  function showPicker() {
+    S.qid = null;
+    $('q-search').value = '';
+    renderList();
+    $('details').hidden = true; $('picker').hidden = false;
+    showView('home');
+    $('q-search').focus();
+  }
+  renderList();
+  showClient();
+})();
+</script>
+</body>
+</html>
