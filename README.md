@@ -1,45 +1,41 @@
 # Cloudasta Verify
 
-**Check it before you pass it on.**
+## What does it do?
 
-> **Prototype.** Every client, person, document and policy in Cloudasta Verify is fictional. It doesn't connect to Gmail, Drive, Gemini or any live company data. The records are built in to show how a connected version would behave.
-
-## What it's for
-
-Someone tells you a client's discount is approved, or that weekend support is included. Before you repeat it, Cloudasta Verify checks it against company records. It tells you what it could confirm and what it couldn't, and who can sort out the rest.
+Cloudasta Verify helps you double-check client commitments, project details and company policies without having to search through multiple documents, emails and meeting notes yourself. It shows you what's confirmed, what isn't and who can help clarify it.
 
 ## How to use it
 
-1. **Pick a question.** Choose one of the five questions on the home screen, or type a word like "discount" or "weekend" to find it.
-2. **Add your situation.** Choose the client. For a discount, enter the percentage you're considering. For a migration date, you can enter the date you've been asked about, or leave it blank to check the scheduled date. Everything else (policies, agreements, approvals) is looked up for you.
-3. **Click Verify.** You'll see a short answer at the top and a status label. Below them you'll see what was verified, what couldn't be verified, and the supporting records. Click any record to see the original text and why it matters.
+1. **Select a question** or search using a keyword. (This prototype supports five preset questions without requiring a live AI connection.)
+2. **Choose your client** and enter any additional details requested.
+3. **Click Verify** to see your results.
 
-Your client stays selected until you change it. Use **Edit details** to change the client or the amount, or **Verify another question** to start a new check.
+**Try it yourself!** Select the discount question, choose **Larkfield Logistics**, enter **20%** and click **Verify**.
 
-## What the status means
+## Understanding your results
 
-| You see | It means | What to do |
-|---|---|---|
-| **Verified** (green) | A current, approved document answers the question. | You can share the answer. |
-| **Approval pending** or **Readiness pending** (amber) | There's an answer, but it depends on an approval or sign-off that hasn't happened yet. | Don't confirm yet. Contact the person shown. |
-| **Needs clarification**, e.g. "Missing migration type" (blue) | No current, approved document answers the question. | Don't promise anything. Contact the person shown. |
-| **Conflicting records** (red) | Two equally official documents disagree. | Don't pick one yourself. Contact the people shown. |
+| Status | What it means |
+|---|---|
+| 🟢 **Verified** | Current records confirm the answer, whether it's yes or no. |
+| 🟠 **Approval or readiness required** | Someone still needs to approve or confirm something. |
+| 🔵 **Needs clarification** | The available records don't provide enough information. |
+| 🔴 **Conflicting records** | Two approved documents provide different answers. |
+| 🔴 **Different date approved** | The date you entered differs from the approved date. |
 
-## Getting it resolved
+## What else can you do?
 
-When something can't be verified, **Who can confirm this?** names the right person. Click **Draft clarification email** to get a ready-made email. It includes your question and the records that were found. Edit it as you like, then click **Copy email** or **Open in email app**. Nothing is ever sent automatically.
+- **Supporting records:** View original excerpts, document owners, relevant dates and why each record matters.
+- **Edit details:** Change your inputs without starting over.
+- **Draft clarification email:** Find the right person to contact and prepare an editable email with the relevant information already included. Nothing is sent automatically.
+- **Verify another question:** Start a new check. Your client stays selected until you change it.
 
-## Good to know
+## What if something goes wrong?
 
-- It only answers **five example questions**, for three fictional clients: Larkfield Logistics, Harbor & Pine Legal and Brightwater Clinics.
-- Each client is checked only against company-wide policies and **that client's own records**.
-- Meeting notes and emails never override an approved document, even when they're newer.
-- An approval only counts for the exact client and percentage it was given for.
-- Results are worked out as of **December 18, 2026**, so they stay the same every time.
+- **The answer seems incorrect.** Review the supporting records, dates and approval status. If something still looks off, contact the document owner.
+- **Two records disagree.** Use **Draft clarification email** to reach out to the people responsible before sharing the information.
+- **Information is missing or outdated.** Request confirmation from the listed contact. Missing information doesn't necessarily mean the answer is no.
+- **The tool isn't responding.** Refresh the page and check your inputs. If the issue persists, report it with a screenshot and the steps you took.
 
-## If something looks wrong
+---
 
-- **The answer seems off:** open the supporting records and check with the owner named there.
-- **Red message under the form:** choose a client. Enter the discount as a number from 0 to 100, like 15 or 12.5. Dates must be real and after December 18, 2026.
-- **Copy doesn't work:** the message gets selected for you. Press Ctrl+C (or ⌘C on a Mac).
-- **Anything else:** reload the page. Nothing is saved, so reloading is always safe. It's a single file (`index.html`) that works offline in Chrome, Edge, Safari or Firefox.
+*This prototype uses fictional records for three clients as of December 18, 2026. It does not access live company information.*
